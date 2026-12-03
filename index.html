@@ -2,174 +2,203 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ShizaBox — Garry's Mod Sandbox DarkRP</title>
-  <meta name="description" content="ShizaBox — sandbox DarkRP сервер Garry's Mod. Режимы PvP, Build и Admin. Играй прямо сейчас." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShizaBox — Sandbox DarkRP</title>
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="img/logo_sandbox.webp" type="image/webp" />
 </head>
 <body>
   <div class="bg-glow"></div>
 
   <header class="header">
     <div class="container header-inner">
-      <a class="logo" href="#">
-        <span class="logo-mark">S</span>
-        <span class="logo-text">ShizaBox</span>
+      <a href="index.html" class="logo">
+        <img src="img/logo_sandbox.webp" alt="ShizaBox" class="logo-img" />
+        <span>ShizaBox</span>
       </a>
       <nav class="nav">
-        <a href="#servers">Сервера</a>
-        <a href="#why">Почему мы</a>
-        <a href="#start">Начать</a>
+        <a href="#servers">Серверы</a>
+        <a href="#gallery">Галерея</a>
         <a href="#rules">Правила</a>
+        <a href="#about">О проекте</a>
       </nav>
       <div class="header-actions">
-        <a class="btn btn-ghost" href="https://discord.gg/GcesjQpgVJ" target="_blank" rel="noopener">Discord</a>
-        <a class="btn btn-primary" href="#servers">Играть</a>
+        <button class="btn btn-ghost" id="btn-login">Войти</button>
+        <button class="btn btn-primary" id="btn-register">Регистрация</button>
+        <a href="admin/index.html" class="btn btn-admin" id="btn-admin" style="display:none">Админ</a>
       </div>
-      <button class="burger" id="burger" aria-label="Меню">
-        <span></span><span></span><span></span>
-      </button>
     </div>
   </header>
 
   <main>
+    <!-- HERO -->
     <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <p class="badge">Garry's Mod · Sandbox DarkRP</p>
-          <h1>ShizaBox</h1>
-          <p class="hero-lead">
-            Свобода строительства, честный PvP и админ-режим.
-            Три режима — один сервер. Без лишней бюрократии DarkRP.
-          </p>
-          <div class="hero-cta">
-            <a class="btn btn-primary btn-lg" href="#servers">Выбрать сервер</a>
-            <a class="btn btn-ghost btn-lg" href="https://discord.gg/GcesjQpgVJ" target="_blank" rel="noopener">Discord</a>
-          </div>
-          <div class="hero-stats">
-            <div><strong id="stat-online">—</strong><span>онлайн</span></div>
-            <div><strong>1</strong><span>сервер</span></div>
-            <div><strong>3</strong><span>режима</span></div>
-          </div>
+      <div class="hero-bg">
+        <img src="img/scene_epic.webp" alt="" />
+        <div class="hero-overlay"></div>
+      </div>
+      <div class="container hero-content">
+        <div class="hero-badge">Sandbox • DarkRP • Build</div>
+        <h1>ShizaBox</h1>
+        <p class="hero-sub">Свободный sandbox на базе DarkRP. Строй, сражайся, летай — без лишних ограничений.</p>
+        <div class="hero-actions">
+          <a href="#" class="btn btn-primary btn-lg" id="btn-play">Играть сейчас</a>
+          <a href="#servers" class="btn btn-ghost btn-lg">Выбрать сервер</a>
         </div>
-        <div class="hero-card">
-          <div class="server-preview">
-            <div class="server-preview-top">
-              <span class="dot online"></span>
-              <span>ShizaBox #1</span>
-            </div>
-            <h3>Sandbox DarkRP</h3>
-            <p class="map">Карта: укажи свою · Режимы: PvP / Build / Admin</p>
-            <div class="bars">
-              <div class="bar"><span style="width:35%"></span></div>
-            </div>
-            <p class="slots"><span id="hero-slots">0 / 128</span> игроков</p>
-            <button class="btn btn-primary btn-block" id="connect-main" type="button">Подключиться</button>
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-val" id="stat-online">—</span>
+            <span class="stat-label">онлайн</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val">PvP / Build</span>
+            <span class="stat-label">режимы</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val">24/7</span>
+            <span class="stat-label">uptime</span>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- SERVERS -->
     <section class="section" id="servers">
       <div class="container">
-        <div class="section-head">
-          <h2>Сервера</h2>
-          <p>Выбери сервер и заходи в один клик</p>
-        </div>
-        <div class="server-list" id="server-list">
-          <!-- filled by js -->
+        <h2 class="section-title">Серверы</h2>
+        <div class="servers-grid" id="servers-list">
+          <!-- filled by JS -->
         </div>
       </div>
     </section>
 
-    <section class="section section-alt" id="why">
+    <!-- GALLERY -->
+    <section class="section section-dark" id="gallery">
       <div class="container">
-        <div class="section-head">
-          <h2>Почему ShizaBox?</h2>
-          <p>Сделано под sandbox, а не под классический DarkRP</p>
+        <h2 class="section-title">Галерея</h2>
+        <div class="gallery-grid">
+          <div class="gallery-item large">
+            <img src="img/scene_chaos.webp" alt="Chaos" />
+            <div class="gallery-cap">Хаос и креатив</div>
+          </div>
+          <div class="gallery-item">
+            <img src="img/scene_physgun.webp" alt="Physgun" />
+            <div class="gallery-cap">Physgun</div>
+          </div>
+          <div class="gallery-item">
+            <img src="img/gmod_char.webp" alt="Character" />
+            <div class="gallery-cap">Персонажи</div>
+          </div>
+          <div class="gallery-item wide">
+            <img src="img/scene_epic.webp" alt="Epic" />
+            <div class="gallery-cap">ShizaBox Atmosphere</div>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="about">
+      <div class="container">
+        <h2 class="section-title">Почему ShizaBox</h2>
         <div class="features">
-          <article class="feature">
-            <div class="feature-icon">⚔</div>
-            <h3>Режим PvP</h3>
-            <p>Боевой режим с уроном. Честный файт без лишнего.</p>
-          </article>
-          <article class="feature">
-            <div class="feature-icon">🧱</div>
-            <h3>Режим Build</h3>
-            <p>Полёт, physgun, toolgun. Строй без ограничений PvP.</p>
-          </article>
-          <article class="feature">
-            <div class="feature-icon">🛡</div>
-            <h3>Admin</h3>
-            <p>Полный доступ для администрации. Контроль и порядок.</p>
-          </article>
-          <article class="feature">
-            <div class="feature-icon">⚡</div>
-            <h3>Быстрый вход</h3>
-            <p>Подключение через steam://connect — без лишних шагов.</p>
-          </article>
+          <div class="feature-card">
+            <div class="feature-icon">⚔️</div>
+            <h3>PvP режим</h3>
+            <p>Классический бой без полёта. Чистый fair play.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🏗️</div>
+            <h3>Build режим</h3>
+            <p>Летай, строй, используй toolgun и physgun без ограничений.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">👑</div>
+            <h3>Admin режим</h3>
+            <p>Полный контроль для администрации сервера.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>Локальные привилегии</h3>
+            <p>Без внешних донат-систем. Всё на сервере.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="start">
+    <!-- RULES -->
+    <section class="section section-dark" id="rules">
       <div class="container">
-        <div class="section-head">
-          <h2>Начни играть</h2>
-          <p>Два шага — и ты на сервере</p>
-        </div>
-        <div class="steps">
-          <div class="step">
-            <span class="step-num">1</span>
-            <h3>Установи Garry's Mod</h3>
-            <p>Лицензионная версия в Steam обязательна.</p>
-            <a class="btn btn-ghost" href="https://store.steampowered.com/app/4000/Garrys_Mod/" target="_blank" rel="noopener">Купить в Steam</a>
-          </div>
-          <div class="step">
-            <span class="step-num">2</span>
-            <h3>Подключись к ShizaBox</h3>
-            <p>Нажми «Играть» на карточке сервера выше.</p>
-            <a class="btn btn-primary" href="#servers">К серверам</a>
-          </div>
+        <h2 class="section-title">Правила</h2>
+        <div class="rules-box" id="rules-content">
+          <ol>
+            <li>Не читерить и не использовать баги в свою пользу.</li>
+            <li>Уважай других игроков — без оскорблений и токсичности.</li>
+            <li>Не мешай стройке в Build-режиме без причины.</li>
+            <li>Слушай администрацию — решения админов окончательны.</li>
+            <li>Не рекламируй другие проекты в чате/голосе.</li>
+          </ol>
         </div>
       </div>
     </section>
 
-    <section class="section section-alt" id="rules">
-      <div class="container narrow">
-        <div class="section-head">
-          <h2>Правила</h2>
-          <p>Кратко — полное описание в Discord / документе</p>
+    <!-- CTA -->
+    <section class="section cta">
+      <div class="container cta-inner">
+        <div class="cta-text">
+          <h2>Готов зайти?</h2>
+          <p>Подключайся прямо сейчас через Steam.</p>
         </div>
-        <ul class="rules">
-          <li>Не читерь и не используй баги в свою пользу.</li>
-          <li>Не мешай игрокам в Build без причины.</li>
-          <li>Оскорбления и токсик — по ситуации, админы решают.</li>
-          <li>Реклама чужих серверов запрещена.</li>
-          <li>Решения администрации окончательны.</li>
-        </ul>
-        <p class="rules-note">Полные правила можно заменить ссылкой на Google Doc или Discord.</p>
+        <a href="#" class="btn btn-primary btn-lg" id="btn-play-bottom">Подключиться</a>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <div class="logo">
-        <span class="logo-mark">S</span>
-        <span class="logo-text">ShizaBox</span>
+      <div class="footer-brand">
+        <img src="img/logo_sandbox.webp" alt="" />
+        <span>ShizaBox</span>
       </div>
-      <p>© 2026 ShizaBox. Не аффилирован с Facepunch / Valve.</p>
       <div class="footer-links">
-        <a href="https://discord.gg/GcesjQpgVJ" target="_blank" rel="noopener">Discord</a>
+        <a href="#" id="link-discord" target="_blank">Discord</a>
+        <a href="#" id="link-rules">Правила</a>
+        <a href="admin/index.html">Админ</a>
       </div>
+      <div class="footer-copy">© 2026 ShizaBox. Не аффилирован с Facepunch.</div>
     </div>
   </footer>
 
+  <!-- MODALS -->
+  <div class="modal-overlay" id="modal-auth">
+    <div class="modal">
+      <button class="modal-close" data-close>&times;</button>
+      <div class="modal-tabs">
+        <button class="tab active" data-tab="login">Вход</button>
+        <button class="tab" data-tab="register">Регистрация</button>
+      </div>
+      <form id="form-login" class="auth-form">
+        <label>Ник</label>
+        <input type="text" name="username" required placeholder="Никнейм" />
+        <label>Пароль</label>
+        <input type="password" name="password" required placeholder="Пароль" />
+        <button type="submit" class="btn btn-primary btn-block">Войти</button>
+        <p class="form-msg" id="login-msg"></p>
+      </form>
+      <form id="form-register" class="auth-form" style="display:none">
+        <label>Ник</label>
+        <input type="text" name="username" required minlength="3" placeholder="Никнейм" />
+        <label>Пароль</label>
+        <input type="password" name="password" required minlength="4" placeholder="Пароль" />
+        <label>Повтори пароль</label>
+        <input type="password" name="password2" required placeholder="Ещё раз" />
+        <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+        <p class="form-msg" id="register-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
