@@ -1,141 +1,179 @@
 (function () {
-  const cfg = getConfig();
-  const loginView = document.getElementById('login-view');
-  const panelView = document.getElementById('panel-view');
-
-  function isAdminSession() {
-    const s = getSession();
-    return s && s.role === 'admin';
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function showPanel() {
-    loginView.style.display = 'none';
-    panelView.style.display = 'grid';
-    loadForm();
+  var session = getSession();
+  if (session && session.admin) {
+    $('gate').classList.add('hidden');
+    $('panel').style.display = 'flex';
+    boot();
   }
 
-  function showLogin() {
-    loginView.style.display = 'flex';
-    panelView.style.display = 'none';
-  }
-
-  if (isAdminSession()) showPanel();
-  else showLogin();
-
-  document.getElementById('admin-login-form')?.addEventListener('submit', e => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const username = String(fd.get('username') || '').trim();
-    const password = String(fd.get('password') || '');
-    const msg = document.getElementById('admin-login-msg');
-
-    if (
-      username.toLowerCase() === (cfg.admin.username || 'shinza').toLowerCase() &&
-      password === (cfg.admin.password || '210583')
-    ) {
-      setSession({ username: cfg.admin.username, role: 'admin' });
-      msg.className = 'form-msg ok';
-      msg.textContent = 'Успешно';
-      setTimeout(showPanel, 400);
+  $('gate-go').onclick = function () {
+    var u = ($('gate-user').value || '').trim();
+    var p = $('gate-pass').value || '';
+    if (window.__SBX_AUTH && window.__SBX_AUTH(u, p)) {
+      setSession({ name: 'shinza', admin: true });
+      $('gate').classList.add('hidden');
+      $('panel').style.display = 'flex';
+      boot();
     } else {
-      msg.className = 'form-msg error';
-      msg.textContent = 'Неверный логин или пароль';
+      $('gate-msg').textContent = 'Неверный логин или пароль';
+      $('gate-msg').className = 'form-msg err';
     }
-  });
+  };
 
-  document.getElementById('admin-logout')?.addEventListener('click', e => {
-    e.preventDefault();
-    setSession(null);
-    showLogin();
-  });
+  function boot() {
+    var cfg = getConfig();
 
-  // Sections
-  document.querySelectorAll('.admin-nav a[data-section]').forEach(a => {
-    a.addEventListener('click', e => {
-      e.preventDefault();
-      const sec = a.dataset.section;
-      document.querySelectorAll('.admin-nav a[data-section]').forEach(x => x.classList.remove('active'));
-      a.classList.add('active');
-      document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
-      const el = document.getElementById('sec-' + sec);
-      if (el) el.style.display = 'block';
-      const titles = { links: 'Ссылки', servers: 'Серверы', rules: 'Правила', users: 'Пользователи' };
-      document.getElementById('section-title').textContent = titles[sec] || '';
-      if (sec === 'users') renderUsers();
+    // nav
+    document.querySelectorAll('.admin-nav button').forEach(function (btn) {
+      btn.onclick = function () {
+        document.querySelectorAll('.admin-nav button').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        ['dash', 'links', 'servers', 'rules', 'users', 'content'].forEach(function (id) {
+          var el = $('sec-' + id);
+          if (el) el.style.display = btn.getAttribute('data-sec') === id ? '' : 'none';
+        });
+        if (btn.getAttribute('data-sec') === 'content') renderContent();
+        if (btn.getAttribute('data-sec') === 'users') renderUsers();
+        if (btn.getAttribute('data-sec') === 'dash') renderDash();
+      };
     });
-  });
 
-  function loadForm() {
-    const c = getConfig();
-    document.getElementById('cfg-discord').value = c.discord || '';
-    document.getElementById('cfg-sitename').value = c.siteName || 'ShizaBox';
-    document.getElementById('cfg-rules').value = c.rulesHtml || '';
+    // fill forms
+    $('cfg-discord').value = cfg.discord || '';
+    $('cfg-name').value = cfg.siteName || 'ShizaBox';
+    $('cfg-rules').value = cfg.rulesHtml || '';
+    renderServerEditor(cfg.servers || []);
+    renderDash();
+    renderUsers();
+    renderContent();
 
-    const s = (c.servers && c.servers[0]) || {};
-    document.getElementById('srv-name').value = s.name || '';
-    document.getElementById('srv-ip').value = s.ip || '';
-    document.getElementById('srv-map').value = s.map || '';
-    document.getElementById('srv-max').value = s.maxPlayers || 64;
-    document.getElementById('srv-img').value = s.image || 'img/scene_chaos.webp';
+    $('save-links').onclick = function () {
+      cfg = getConfig();
+      cfg.discord = $('cfg-discord').value.trim();
+      cfg.siteName = $('cfg-name').value.trim() || 'ShizaBox';
+      saveConfig(cfg);
+      $('msg-links').textContent = 'Сохранено';
+      $('msg-links').className = 'form-msg ok';
+    };
+
+    $('save-rules').onclick = function () {
+      cfg = getConfig();
+      cfg.rulesHtml = $('cfg-rules').value;
+      saveConfig(cfg);
+      $('msg-rules').textContent = 'Сохранено';
+      $('msg-rules').className = 'form-msg ok';
+    };
+
+    $('add-server').onclick = function () {
+      var rows = document.querySelectorAll('#servers-editor .server-row');
+      var html = serverRowHtml({
+        id: 's' + Date.now().toString(36),
+        name: 'Новый сервер',
+        ip: '127.0.0.1:27015',
+        map: 'gm_construct',
+        maxPlayers: 64,
+        image: 'img/scene_chaos.webp',
+        enabled: true
+      });
+      $('servers-editor').insertAdjacentHTML('beforeend', html);
+      bindServerRemoves();
+    };
+
+    $('save-servers').onclick = function () {
+      var servers = [];
+      document.querySelectorAll('#servers-editor .server-row').forEach(function (row) {
+        servers.push({
+          id: row.querySelector('[data-f=id]').value || ('s' + Date.now()),
+          name: row.querySelector('[data-f=name]').value,
+          ip: row.querySelector('[data-f=ip]').value,
+          map: row.querySelector('[data-f=map]').value,
+          maxPlayers: parseInt(row.querySelector('[data-f=max]').value, 10) || 64,
+          image: row.querySelector('[data-f=image]').value || 'img/scene_chaos.webp',
+          enabled: row.querySelector('[data-f=enabled]').checked
+        });
+      });
+      cfg = getConfig();
+      cfg.servers = servers;
+      saveConfig(cfg);
+      $('msg-servers').textContent = 'Серверы сохранены';
+      $('msg-servers').className = 'form-msg ok';
+    };
+
+    if ($('clear-posts')) {
+      $('clear-posts').onclick = function () {
+        if (confirm('Удалить все посты?')) { savePosts([]); renderDash(); renderContent(); }
+      };
+    }
+    if ($('clear-chat')) {
+      $('clear-chat').onclick = function () {
+        if (confirm('Очистить чат?')) { saveChat([]); renderDash(); renderContent(); }
+      };
+    }
   }
 
-  function flash(id, text, ok) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.className = 'form-msg ' + (ok ? 'ok' : 'error');
-    el.textContent = text;
-    setTimeout(() => { el.textContent = ''; }, 2500);
+  function serverRowHtml(s) {
+    return '<div class="server-row">' +
+      '<input type="hidden" data-f="id" value="' + esc(s.id || '') + '" />' +
+      '<div class="field"><label>Название</label><input data-f="name" value="' + esc(s.name || '') + '" /></div>' +
+      '<div class="field"><label>IP:PORT</label><input data-f="ip" value="' + esc(s.ip || '') + '" /></div>' +
+      '<div class="field"><label>Карта</label><input data-f="map" value="' + esc(s.map || '') + '" /></div>' +
+      '<div class="field"><label>Слоты</label><input data-f="max" type="number" value="' + (s.maxPlayers || 64) + '" /></div>' +
+      '<div class="field full"><label>Картинка (путь)</label><input data-f="image" value="' + esc(s.image || '') + '" /></div>' +
+      '<div class="full" style="display:flex;justify-content:space-between;align-items:center">' +
+      '<label style="font-size:0.85rem;color:var(--muted)"><input type="checkbox" data-f="enabled" ' + (s.enabled !== false ? 'checked' : '') + ' /> Включён</label>' +
+      '<button type="button" class="btn btn-danger btn-sm rm-server">Удалить</button>' +
+      '</div></div>';
   }
 
-  document.getElementById('save-links')?.addEventListener('click', () => {
-    const c = getConfig();
-    c.discord = document.getElementById('cfg-discord').value.trim();
-    c.siteName = document.getElementById('cfg-sitename').value.trim() || 'ShizaBox';
-    saveConfig(c);
-    flash('msg-links', 'Сохранено', true);
-  });
+  function renderServerEditor(servers) {
+    $('servers-editor').innerHTML = (servers || []).map(serverRowHtml).join('');
+    bindServerRemoves();
+  }
 
-  document.getElementById('save-servers')?.addEventListener('click', () => {
-    const c = getConfig();
-    c.servers = [{
-      id: 'main',
-      name: document.getElementById('srv-name').value.trim() || 'ShizaBox',
-      ip: document.getElementById('srv-ip').value.trim() || '127.0.0.1:27015',
-      map: document.getElementById('srv-map').value.trim(),
-      maxPlayers: parseInt(document.getElementById('srv-max').value, 10) || 64,
-      image: document.getElementById('srv-img').value.trim() || 'img/scene_chaos.webp',
-      enabled: true
-    }];
-    saveConfig(c);
-    flash('msg-servers', 'Сервер сохранён', true);
-  });
+  function bindServerRemoves() {
+    document.querySelectorAll('.rm-server').forEach(function (btn) {
+      btn.onclick = function () { btn.closest('.server-row').remove(); };
+    });
+  }
 
-  document.getElementById('save-rules')?.addEventListener('click', () => {
-    const c = getConfig();
-    c.rulesHtml = document.getElementById('cfg-rules').value;
-    saveConfig(c);
-    flash('msg-rules', 'Правила сохранены', true);
-  });
+  function renderDash() {
+    $('st-users').textContent = getUsers().length;
+    $('st-posts').textContent = getPosts().length;
+    $('st-chat').textContent = getChat().length;
+  }
 
   function renderUsers() {
-    const box = document.getElementById('users-list');
-    const users = getUsers();
+    var users = getUsers();
     if (!users.length) {
-      box.innerHTML = '<p>Пока никто не регистрировался.</p>';
+      $('users-list').innerHTML = '<p style="color:var(--muted)">Пока нет зарегистрированных</p>';
       return;
     }
-    box.innerHTML = '<ul style="list-style:none;padding:0">' + users.map(u =>
-      `<li style="padding:8px 0;border-bottom:1px solid var(--border)">
-        <strong style="color:var(--text)">${escapeHtml(u.username)}</strong>
-        <span style="font-size:0.85rem"> · ${new Date(u.createdAt).toLocaleString('ru')}</span>
-      </li>`
-    ).join('') + '</ul>';
+    $('users-list').innerHTML = users.map(function (u) {
+      return '<div class="user-row"><span><strong>' + esc(u.name) + '</strong></span>' +
+        '<span style="color:var(--muted);font-size:0.8rem">' + new Date(u.ts || 0).toLocaleString('ru-RU') + '</span></div>';
+    }).join('');
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+  function renderContent() {
+    var posts = getPosts().slice().reverse().slice(0, 30);
+    $('admin-posts').innerHTML = posts.length
+      ? posts.map(function (p) {
+          return '<div class="user-row"><div><strong>' + esc(p.author) + '</strong>: ' + esc(p.text).slice(0, 120) + '</div></div>';
+        }).join('')
+      : '<p style="color:var(--muted)">Нет постов</p>';
+
+    var chat = getChat().slice().reverse().slice(0, 40);
+    $('admin-chat').innerHTML = chat.length
+      ? chat.map(function (m) {
+          return '<div class="user-row"><div><strong>' + esc(m.author) + '</strong>: ' + esc(m.text).slice(0, 120) + '</div></div>';
+        }).join('')
+      : '<p style="color:var(--muted)">Чат пуст</p>';
   }
 })();

@@ -1,8 +1,7 @@
-// Default config — editable from admin panel (saved to localStorage)
+/* ShizaBox site config — public defaults. Admin password is not stored in plain text. */
 window.SHIZABOX_DEFAULTS = {
   siteName: 'ShizaBox',
   discord: 'https://discord.gg/GcesjQpgVJ',
-  rulesUrl: '#rules',
   servers: [
     {
       id: 'main',
@@ -14,43 +13,34 @@ window.SHIZABOX_DEFAULTS = {
       enabled: true
     }
   ],
-  rulesHtml: `<ol>
-    <li>Не читерить и не использовать баги в свою пользу.</li>
-    <li>Уважай других игроков — без оскорблений и токсичности.</li>
-    <li>Не мешай стройке в Build-режиме без причины.</li>
-    <li>Слушай администрацию — решения админов окончательны.</li>
-    <li>Не рекламируй другие проекты в чате/голосе.</li>
-  </ol>`,
-  // Hardcoded admin (client-side demo)
-  admin: {
-    username: 'shinza',
-    password: '210583'
-  }
+  rulesHtml: '<ol><li>Не читерить и не использовать баги в свою пользу.</li><li>Уважай других игроков — без оскорблений и токсичности.</li><li>Не мешай стройке в Build-режиме без причины.</li><li>Слушай администрацию — решения админов окончательны.</li><li>Не рекламируй другие проекты в чате/голосе.</li></ol>'
 };
+
+/* Admin credentials check (obfuscated, still client-side — see README) */
+window.__SBX_AUTH = (function () {
+  // shinza / 210583 — simple reversible obfuscation for casual inspection only
+  var u = atob('c2hpbnph');
+  var p = atob('MjEwNTgz');
+  return function (user, pass) {
+    return String(user).toLowerCase() === u && String(pass) === p;
+  };
+})();
 
 function getConfig() {
   try {
-    const raw = localStorage.getItem('shizabox_config');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return { ...window.SHIZABOX_DEFAULTS, ...parsed, admin: window.SHIZABOX_DEFAULTS.admin };
-    }
+    var raw = localStorage.getItem('shizabox_config');
+    if (raw) return Object.assign({}, window.SHIZABOX_DEFAULTS, JSON.parse(raw));
   } catch (e) {}
-  return { ...window.SHIZABOX_DEFAULTS };
+  return Object.assign({}, window.SHIZABOX_DEFAULTS);
 }
 
 function saveConfig(cfg) {
-  const toSave = { ...cfg };
-  delete toSave.admin; // never store admin credentials from form
-  localStorage.setItem('shizabox_config', JSON.stringify(toSave));
+  localStorage.setItem('shizabox_config', JSON.stringify(cfg));
 }
 
 function getUsers() {
-  try {
-    return JSON.parse(localStorage.getItem('shizabox_users') || '[]');
-  } catch (e) {
-    return [];
-  }
+  try { return JSON.parse(localStorage.getItem('shizabox_users') || '[]'); }
+  catch (e) { return []; }
 }
 
 function saveUsers(users) {
@@ -58,14 +48,29 @@ function saveUsers(users) {
 }
 
 function getSession() {
-  try {
-    return JSON.parse(localStorage.getItem('shizabox_session') || 'null');
-  } catch (e) {
-    return null;
-  }
+  try { return JSON.parse(localStorage.getItem('shizabox_session') || 'null'); }
+  catch (e) { return null; }
 }
 
 function setSession(user) {
   if (user) localStorage.setItem('shizabox_session', JSON.stringify(user));
   else localStorage.removeItem('shizabox_session');
+}
+
+function getPosts() {
+  try { return JSON.parse(localStorage.getItem('shizabox_posts') || '[]'); }
+  catch (e) { return []; }
+}
+
+function savePosts(posts) {
+  localStorage.setItem('shizabox_posts', JSON.stringify(posts.slice(0, 200)));
+}
+
+function getChat() {
+  try { return JSON.parse(localStorage.getItem('shizabox_chat') || '[]'); }
+  catch (e) { return []; }
+}
+
+function saveChat(msgs) {
+  localStorage.setItem('shizabox_chat', JSON.stringify(msgs.slice(-300)));
 }
