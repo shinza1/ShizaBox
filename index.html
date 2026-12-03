@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ShizaBox — Garry's Mod Sandbox DarkRP</title>
+  <meta name="description" content="ShizaBox — sandbox DarkRP сервер Garry's Mod. Режимы PvP, Build и Admin. Играй прямо сейчас." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a class="logo" href="#">
+        <span class="logo-mark">S</span>
+        <span class="logo-text">ShizaBox</span>
+      </a>
+      <nav class="nav">
+        <a href="#servers">Сервера</a>
+        <a href="#why">Почему мы</a>
+        <a href="#start">Начать</a>
+        <a href="#rules">Правила</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-ghost" href="https://discord.gg/GcesjQpgVJ" target="_blank" rel="noopener">Discord</a>
+        <a class="btn btn-primary" href="#servers">Играть</a>
+      </div>
+      <button class="burger" id="burger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="badge">Garry's Mod · Sandbox DarkRP</p>
+          <h1>ShizaBox</h1>
+          <p class="hero-lead">
+            Свобода строительства, честный PvP и админ-режим.
+            Три режима — один сервер. Без лишней бюрократии DarkRP.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="#servers">Выбрать сервер</a>
+            <a class="btn btn-ghost btn-lg" href="https://discord.gg/GcesjQpgVJ" target="_blank" rel="noopener">Discord</a>
+          </div>
+          <div class="hero-stats">
+            <div><strong id="stat-online">—</strong><span>онлайн</span></div>
+            <div><strong>1</strong><span>сервер</span></div>
+            <div><strong>3</strong><span>режима</span></div>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="server-preview">
+            <div class="server-preview-top">
+              <span class="dot online"></span>
+              <span>ShizaBox #1</span>
+            </div>
+            <h3>Sandbox DarkRP</h3>
+            <p class="map">Карта: укажи свою · Режимы: PvP / Build / Admin</p>
+            <div class="bars">
+              <div class="bar"><span style="width:35%"></span></div>
+            </div>
+            <p class="slots"><span id="hero-slots">0 / 128</span> игроков</p>
+            <button class="btn btn-primary btn-block" id="connect-main" type="button">Подключиться</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="servers">
+      <div class="container">
+        <div class="section-head">
+          <h2>Сервера</h2>
+          <p>Выбери сервер и заходи в один клик</p>
+        </div>
+        <div class="server-list" id="server-list">
+          <!-- filled by js -->
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="why">
+      <div class="container">
+        <div class="section-head">
+          <h2>Почему ShizaBox?</h2>
+          <p>Сделано под sandbox, а не под классический DarkRP</p>
+        </div>
+        <div class="features">
+          <article class="feature">
+            <div class="feature-icon">⚔</div>
+            <h3>Режим PvP</h3>
+            <p>Боевой режим с уроном. Честный файт без лишнего.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">🧱</div>
+            <h3>Режим Build</h3>
+            <p>Полёт, physgun, toolgun. Строй без ограничений PvP.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">🛡</div>
+            <h3>Admin</h3>
+            <p>Полный доступ для администрации. Контроль и порядок.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">⚡</div>
+            <h3>Быстрый вход</h3>
+            <p>Подключение через steam://connect — без лишних шагов.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="start">
+      <div class="container">
+        <div class="section-head">
+          <h2>Начни играть</h2>
+          <p>Два шага — и ты на сервере</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <span class="step-num">1</span>
+            <h3>Установи Garry's Mod</h3>
+            <p>Лицензионная версия в Steam обязательна.</p>
+            <a class="btn btn-ghost" href="https://store.steampowered.com/app/4000/Garrys_Mod/" target="_blank" rel="noopener">Купить в Steam</a>
+          </div>
+          <div class="step">
+            <span class="step-num">2</span>
+            <h3>Подключись к ShizaBox</h3>
+            <p>Нажми «Играть» на карточке сервера выше.</p>
+            <a class="btn btn-primary" href="#servers">К серверам</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="rules">
+      <div class="container narrow">
+        <div class="section-head">
+          <h2>Правила</h2>
+          <p>Кратко — полное описание в Discord / документе</p>
+        </div>
+        <ul class="rules">
+          <li>Не читерь и не используй баги в свою пользу.</li>
+          <li>Не мешай игрокам в Build без причины.</li>
+          <li>Оскорбления и токсик — по ситуации, админы решают.</li>
+          <li>Реклама чужих серверов запрещена.</li>
+          <li>Решения администрации окончательны.</li>
+        </ul>
+        <p class="rules-note">Полные правила можно заменить ссылкой на Google Doc или Discord.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="logo">
+        <span class="logo-mark">S</span>
+        <span class="logo-text">ShizaBox</span>
+      </div>
+      <p>© 2026 ShizaBox. Не аффилирован с Facepunch / Valve.</p>
+      <div class="footer-links">
+        <a href="https://discord.gg/GcesjQpgVJ" target="_blank" rel="noopener">Discord</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
