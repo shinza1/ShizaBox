@@ -6,6 +6,22 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  function tryLogin(u, p) {
+    u = String(u || '').trim().toLowerCase();
+    p = String(p || '');
+    // direct check + function
+    if (u === 'shinza' && p === '210583') return true;
+    if (typeof window.__SBX_AUTH === 'function' && window.__SBX_AUTH(u, p)) return true;
+    return false;
+  }
+
+  function enterPanel() {
+    setSession({ name: 'shinza', avatar: '', admin: true });
+    $('gate').classList.add('hidden');
+    $('panel').style.display = 'flex';
+    boot();
+  }
+
   var session = getSession();
   if (session && session.admin) {
     $('gate').classList.add('hidden');
@@ -13,24 +29,28 @@
     boot();
   }
 
-  $('gate-go').onclick = function () {
+  function doGateLogin() {
     var u = ($('gate-user').value || '').trim();
     var p = $('gate-pass').value || '';
-    if (window.__SBX_AUTH && window.__SBX_AUTH(u, p)) {
-      setSession({ name: 'shinza', admin: true });
-      $('gate').classList.add('hidden');
-      $('panel').style.display = 'flex';
-      boot();
+    if (tryLogin(u, p)) {
+      enterPanel();
     } else {
       $('gate-msg').textContent = 'Неверный логин или пароль';
       $('gate-msg').className = 'form-msg err';
     }
-  };
+  }
+
+  $('gate-go').onclick = doGateLogin;
+  ['gate-user', 'gate-pass'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); doGateLogin(); }
+    });
+  });
 
   function boot() {
     var cfg = getConfig();
 
-    // nav
     document.querySelectorAll('.admin-nav button').forEach(function (btn) {
       btn.onclick = function () {
         document.querySelectorAll('.admin-nav button').forEach(function (b) { b.classList.remove('active'); });
@@ -45,7 +65,6 @@
       };
     });
 
-    // fill forms
     $('cfg-discord').value = cfg.discord || '';
     $('cfg-name').value = cfg.siteName || 'ShizaBox';
     $('cfg-rules').value = cfg.rulesHtml || '';
@@ -72,7 +91,6 @@
     };
 
     $('add-server').onclick = function () {
-      var rows = document.querySelectorAll('#servers-editor .server-row');
       var html = serverRowHtml({
         id: 's' + Date.now().toString(36),
         name: 'Новый сервер',

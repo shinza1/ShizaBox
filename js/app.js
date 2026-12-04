@@ -16,17 +16,22 @@
   }
   function timeStr(ts) {
     try {
-      var d = new Date(ts);
-      return d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      return new Date(ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     } catch (e) { return ''; }
   }
+  function avHTML(name, avatar, sizeClass) {
+    var ch = (name || '?').charAt(0).toUpperCase();
+    if (avatar) {
+      return '<div class="' + (sizeClass || 'post-av') + '"><img src="' + esc(avatar) + '" alt="" onerror="this.parentNode.textContent=\'' + ch + '\'"></div>';
+    }
+    return '<div class="' + (sizeClass || 'post-av') + '">' + esc(ch) + '</div>';
+  }
 
-  /* ----- apply config ----- */
+  /* config */
   document.querySelectorAll('#link-discord').forEach(function (a) {
     a.href = cfg.discord || '#';
   });
-  var rulesEl = $('rules-content');
-  if (rulesEl) rulesEl.innerHTML = cfg.rulesHtml || '';
+  if ($('rules-content')) $('rules-content').innerHTML = cfg.rulesHtml || '';
 
   /* servers */
   function renderServers() {
@@ -34,14 +39,13 @@
     if (!list) return;
     var servers = (cfg.servers || []).filter(function (s) { return s.enabled !== false; });
     if (!servers.length) {
-      list.innerHTML = '<p class="empty-hint">Серверы пока не добавлены. Настрой в админ-панели.</p>';
+      list.innerHTML = '<p class="empty-hint">Серверы не добавлены. Настрой в админке.</p>';
       return;
     }
     list.innerHTML = servers.map(function (s) {
       return '<div class="server-card">' +
         '<img src="' + esc(s.image || 'img/scene_chaos.webp') + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />' +
-        '<div class="server-body">' +
-        '<h3>' + esc(s.name) + '</h3>' +
+        '<div class="server-body"><h3>' + esc(s.name) + '</h3>' +
         '<div class="server-meta">' + esc(s.map || '') + ' · ' + esc(s.ip) + ' · max ' + (s.maxPlayers || 64) + '</div>' +
         '<div class="server-actions">' +
         '<a class="btn btn-primary btn-sm" href="steam://connect/' + esc(s.ip) + '">Играть</a>' +
@@ -59,7 +63,6 @@
   }
   renderServers();
 
-  /* play buttons */
   function mainConnect(e) {
     if (e) e.preventDefault();
     var s = (cfg.servers || []).find(function (x) { return x.enabled !== false; });
@@ -68,7 +71,7 @@
   if ($('btn-play')) $('btn-play').onclick = mainConnect;
   if ($('btn-play-2')) $('btn-play-2').onclick = mainConnect;
 
-  /* ----- session UI ----- */
+  /* auth UI */
   function refreshAuthUI() {
     session = getSession();
     var logged = !!(session && session.name);
@@ -81,7 +84,12 @@
       chip.classList.toggle('show', logged);
       if (logged) {
         $('user-name').textContent = session.name;
-        $('user-av').textContent = (session.name || '?').charAt(0).toUpperCase();
+        var av = $('user-av');
+        if (session.avatar) {
+          av.innerHTML = '<img src="' + esc(session.avatar) + '" alt="" onerror="this.remove();this.parentNode.textContent=\'' + esc(session.name.charAt(0).toUpperCase()) + '\'">';
+        } else {
+          av.textContent = (session.name || '?').charAt(0).toUpperCase();
+        }
       }
     }
     var adm = $('btn-admin');
@@ -97,23 +105,103 @@
   }
 
   /* modals */
-  function openModal(id) {
-    var m = $(id);
-    if (m) m.classList.add('open');
-  }
-  function closeModal(id) {
-    var m = $(id);
-    if (m) m.classList.remove('open');
-  }
+  function openModal(id) { var m = $(id); if (m) m.classList.add('open'); }
+  function closeModal(id) { var m = $(id); if (m) m.classList.remove('open'); }
   document.querySelectorAll('.modal-overlay').forEach(function (ov) {
-    ov.addEventListener('click', function (e) {
-      if (e.target === ov) ov.classList.remove('open');
-    });
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.classList.remove('open'); });
   });
   if ($('btn-login')) $('btn-login').onclick = function () { openModal('modal-login'); };
   if ($('btn-register')) $('btn-register').onclick = function () { openModal('modal-register'); };
   if ($('switch-reg')) $('switch-reg').onclick = function () { closeModal('modal-login'); openModal('modal-register'); };
   if ($('switch-login')) $('switch-login').onclick = function () { closeModal('modal-register'); openModal('modal-login'); };
+
+  /* click nick → profile */
+  if ($('user-chip')) {
+    $('user-chip').onclick = function () {
+      session = getSession();
+      if (!session || !session.name) return;
+      $('prof-name').value = session.name || '';
+      $('prof-avatar').value = session.avatar || '';
+      $('prof-file').value = '';
+      updateProfPreview(session.name, session.avatar);
+      openModal('modal-profile');
+    };
+  }
+
+  function updateProfPreview(name, avatar) {
+    var letter = $('prof-av-preview');
+    var img = $('prof-av-img');
+    if (avatar) {
+      letter.style.display = 'none';
+      img.style.display = 'block';
+      img.src = avatar;
+    } else {
+      letter.style.display = 'flex';
+      letter.textContent = (name || '?').charAt(0).toUpperCase();
+      img.style.display = 'none';
+      img.removeAttribute('src');
+    }
+  }
+
+  if ($('prof-avatar')) {
+    $('prof-avatar').addEventListener('input', function () {
+      updateProfPreview($('prof-name').value, $('prof-avatar').value.trim());
+    });
+  }
+  if ($('prof-name')) {
+    $('prof-name').addEventListener('input', function () {
+      if (!$('prof-avatar').value.trim()) updateProfPreview($('prof-name').value, '');
+    });
+  }
+  if ($('prof-file')) {
+    $('prof-file').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      if (f.size > 800000) { toast($('msg-profile'), 'Файл слишком большой (макс ~800КБ)'); return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        $('prof-avatar').value = reader.result;
+        updateProfPreview($('prof-name').value, reader.result);
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+
+  if ($('save-profile')) {
+    $('save-profile').onclick = function () {
+      session = getSession();
+      if (!session) return;
+      var newName = ($('prof-name').value || '').trim();
+      var newAv = ($('prof-avatar').value || '').trim();
+      var msg = $('msg-profile');
+      if (newName.length < 3) return toast(msg, 'Ник минимум 3 символа');
+      if (newName.toLowerCase() === 'shinza' && !session.admin) return toast(msg, 'Ник зарезервирован');
+
+      // update users list if not admin
+      if (!session.admin) {
+        var users = getUsers();
+        var me = users.find(function (u) { return u.name === session.name; });
+        if (me) {
+          // check nick taken
+          if (newName.toLowerCase() !== session.name.toLowerCase()) {
+            if (users.some(function (u) { return u.name.toLowerCase() === newName.toLowerCase(); })) {
+              return toast(msg, 'Ник уже занят');
+            }
+          }
+          me.name = newName;
+          me.avatar = newAv || '';
+          saveUsers(users);
+        }
+      }
+
+      session.name = newName;
+      session.avatar = newAv || '';
+      setSession(session);
+      toast(msg, 'Сохранено', true);
+      refreshAuthUI();
+      setTimeout(function () { closeModal('modal-profile'); }, 500);
+    };
+  }
 
   /* register */
   if ($('do-register')) {
@@ -125,21 +213,20 @@
       if (name.length < 3) return toast(msg, 'Ник минимум 3 символа');
       if (p1.length < 4) return toast(msg, 'Пароль минимум 4 символа');
       if (p1 !== p2) return toast(msg, 'Пароли не совпадают');
+      if (name.toLowerCase() === 'shinza') return toast(msg, 'Ник зарезервирован');
       var users = getUsers();
       if (users.some(function (u) { return u.name.toLowerCase() === name.toLowerCase(); })) {
         return toast(msg, 'Такой ник уже занят');
       }
-      // admin name reserved
-      if (name.toLowerCase() === 'shinza') return toast(msg, 'Этот ник зарезервирован');
-      users.push({ name: name, pass: p1, ts: Date.now() });
+      users.push({ name: name, pass: p1, avatar: '', ts: Date.now() });
       saveUsers(users);
-      setSession({ name: name, admin: false });
+      setSession({ name: name, avatar: '', admin: false });
       toast(msg, 'Аккаунт создан', true);
-      setTimeout(function () { closeModal('modal-register'); refreshAuthUI(); }, 600);
+      setTimeout(function () { closeModal('modal-register'); refreshAuthUI(); }, 500);
     };
   }
 
-  /* login */
+  /* login — plain admin check */
   if ($('do-login')) {
     $('do-login').onclick = function () {
       var name = ($('login-user').value || '').trim();
@@ -147,11 +234,10 @@
       var msg = $('msg-login');
       if (!name || !pass) return toast(msg, 'Заполни поля');
 
-      // admin
-      if (window.__SBX_AUTH && window.__SBX_AUTH(name, pass)) {
-        setSession({ name: 'shinza', admin: true });
+      if (typeof window.__SBX_AUTH === 'function' && window.__SBX_AUTH(name, pass)) {
+        setSession({ name: 'shinza', avatar: '', admin: true });
         toast(msg, 'Вход как админ', true);
-        setTimeout(function () { closeModal('modal-login'); refreshAuthUI(); }, 500);
+        setTimeout(function () { closeModal('modal-login'); refreshAuthUI(); }, 400);
         return;
       }
 
@@ -160,31 +246,28 @@
         return u.name.toLowerCase() === name.toLowerCase() && u.pass === pass;
       });
       if (!found) return toast(msg, 'Неверный ник или пароль');
-      setSession({ name: found.name, admin: false });
+      setSession({ name: found.name, avatar: found.avatar || '', admin: false });
       toast(msg, 'Успешный вход', true);
-      setTimeout(function () { closeModal('modal-login'); refreshAuthUI(); }, 500);
+      setTimeout(function () { closeModal('modal-login'); refreshAuthUI(); }, 400);
     };
   }
 
-  /* ----- windows ----- */
-  function openWin(id) {
-    var w = $(id);
-    if (w) w.classList.add('open');
-  }
-  function closeWin(id) {
-    var w = $(id);
-    if (w) w.classList.remove('open');
-  }
+  /* windows */
+  function openWin(id) { var w = $(id); if (w) w.classList.add('open'); }
+  function closeWin(id) { var w = $(id); if (w) w.classList.remove('open'); }
   document.querySelectorAll('[data-close]').forEach(function (btn) {
     btn.onclick = function () { closeWin(btn.getAttribute('data-close')); };
   });
   document.querySelectorAll('.win-overlay').forEach(function (ov) {
-    ov.addEventListener('click', function (e) {
-      if (e.target === ov) ov.classList.remove('open');
-    });
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.classList.remove('open'); });
   });
-  if ($('btn-open-posts')) $('btn-open-posts').onclick = function () { renderPosts(); openWin('win-posts'); };
-  if ($('btn-open-chat')) $('btn-open-chat').onclick = function () { renderChat(); openWin('win-chat'); };
+
+  function openPosts() { renderPosts(); openWin('win-posts'); }
+  function openChat() { renderChat(); openWin('win-chat'); }
+  if ($('btn-open-posts')) $('btn-open-posts').onclick = openPosts;
+  if ($('btn-open-posts-2')) $('btn-open-posts-2').onclick = openPosts;
+  if ($('btn-open-chat')) $('btn-open-chat').onclick = openChat;
+  if ($('btn-open-chat-2')) $('btn-open-chat-2').onclick = openChat;
 
   /* posts */
   function renderPosts() {
@@ -197,8 +280,9 @@
     }
     box.innerHTML = posts.map(function (p) {
       return '<div class="post">' +
-        '<div class="post-head"><div class="post-av">' + esc((p.author || '?').charAt(0).toUpperCase()) + '</div>' +
-        '<div><div class="post-name">' + esc(p.author) + '</div><div class="post-time">' + esc(timeStr(p.ts)) + '</div></div></div>' +
+        '<div class="post-head">' + avHTML(p.author, p.avatar) +
+        '<div><div class="post-name">' + esc(p.author) + '</div>' +
+        '<div class="post-time">' + esc(timeStr(p.ts)) + '</div></div></div>' +
         '<div class="post-text">' + esc(p.text) + '</div></div>';
     }).join('');
   }
@@ -209,7 +293,13 @@
       var text = ($('post-input').value || '').trim();
       if (!text) return;
       var posts = getPosts();
-      posts.push({ id: Date.now().toString(36), author: session.name, text: text, ts: Date.now() });
+      posts.push({
+        id: Date.now().toString(36),
+        author: session.name,
+        avatar: session.avatar || '',
+        text: text,
+        ts: Date.now()
+      });
       savePosts(posts);
       $('post-input').value = '';
       renderPosts();
@@ -230,7 +320,7 @@
     box.innerHTML = msgs.map(function (m) {
       var mine = me && m.author === me;
       return '<div class="chat-msg ' + (mine ? 'me' : 'other') + '">' +
-        (mine ? '' : '<div class="chat-meta">' + esc(m.author) + '</div>') +
+        '<div class="chat-meta">' + esc(m.author) + '</div>' +
         esc(m.text) +
         '<span class="chat-time">' + esc(timeStr(m.ts)) + '</span></div>';
     }).join('');
@@ -254,7 +344,7 @@
     });
   }
 
-  /* gallery lightbox */
+  /* gallery */
   var lb = $('lightbox');
   var lbImg = $('lightbox-img');
   document.querySelectorAll('.gallery-grid img').forEach(function (img) {
@@ -265,12 +355,4 @@
     };
   });
   if (lb) lb.onclick = function () { lb.classList.remove('open'); };
-
-  /* weak source protection (cosmetic only) */
-  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'F12') e.preventDefault();
-    if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) e.preventDefault();
-    if (e.ctrlKey && (e.key === 'u' || e.key === 'U')) e.preventDefault();
-  });
 })();

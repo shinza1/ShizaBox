@@ -10,7 +10,7 @@
 <body>
   <header class="header">
     <div class="container header-inner">
-      <a href="#" class="logo">
+      <a href="index.html" class="logo">
         <img src="img/logo_sandbox.webp" alt="" class="logo-img" />
         <span>ShizaBox</span>
       </a>
@@ -19,12 +19,14 @@
         <a href="#gallery">Галерея</a>
         <a href="#rules">Правила</a>
         <a href="#about">О проекте</a>
+        <a href="posts.html">Посты</a>
+        <a href="chat.html">Чат</a>
       </nav>
       <div class="header-actions">
-        <div class="user-chip" id="user-chip">
+        <button type="button" class="user-chip" id="user-chip" title="Профиль">
           <span class="av" id="user-av">S</span>
           <span id="user-name">Player</span>
-        </div>
+        </button>
         <button class="btn btn-ghost btn-sm" id="btn-login">Войти</button>
         <button class="btn btn-primary btn-sm" id="btn-register">Регистрация</button>
         <button class="btn btn-ghost btn-sm" id="btn-logout" style="display:none">Выйти</button>
@@ -48,27 +50,12 @@
           <a href="#servers" class="btn btn-ghost btn-lg">Выбрать сервер</a>
         </div>
         <div class="hero-stats">
-          <div class="stat">
-            <span class="stat-val" id="stat-online">—</span>
-            <span class="stat-label">онлайн</span>
-          </div>
-          <div class="stat">
-            <span class="stat-val">PvP / Build</span>
-            <span class="stat-label">режимы</span>
-          </div>
-          <div class="stat">
-            <span class="stat-val">24/7</span>
-            <span class="stat-label">uptime</span>
-          </div>
+          <div class="stat"><span class="stat-val" id="stat-online">—</span><span class="stat-label">онлайн</span></div>
+          <div class="stat"><span class="stat-val">PvP / Build</span><span class="stat-label">режимы</span></div>
+          <div class="stat"><span class="stat-val">24/7</span><span class="stat-label">uptime</span></div>
         </div>
       </div>
     </section>
-
-    <div class="container quickbar">
-      <button class="btn btn-primary" id="btn-open-posts">📝 Лента постов</button>
-      <button class="btn btn-ghost" id="btn-open-chat">💬 Чат сообщества</button>
-      <a class="btn btn-ghost" id="link-discord" href="#" target="_blank" rel="noopener">Discord</a>
-    </div>
 
     <section class="section" id="servers">
       <div class="container">
@@ -81,11 +68,11 @@
       <div class="container">
         <h2 class="section-title">Галерея</h2>
         <div class="gallery-grid">
-          <img src="img/scene_epic.webp" alt="ShizaBox" data-full="img/scene_epic.webp" />
-          <img src="img/scene_chaos.webp" alt="Build" data-full="img/scene_chaos.webp" />
-          <img src="img/scene_physgun.webp" alt="Physgun" data-full="img/scene_physgun.webp" />
-          <img src="img/gmod_char.webp" alt="Characters" data-full="img/gmod_char.webp" />
-          <img src="img/banner_gmod.webp" alt="Banner" data-full="img/banner_gmod.webp" />
+          <img src="img/scene_epic.webp" alt="" data-full="img/scene_epic.webp" />
+          <img src="img/scene_chaos.webp" alt="" data-full="img/scene_chaos.webp" />
+          <img src="img/scene_physgun.webp" alt="" data-full="img/scene_physgun.webp" />
+          <img src="img/gmod_char.webp" alt="" data-full="img/gmod_char.webp" />
+          <img src="img/banner_gmod.webp" alt="" data-full="img/banner_gmod.webp" />
         </div>
       </div>
     </section>
@@ -94,26 +81,10 @@
       <div class="container">
         <h2 class="section-title">О проекте</h2>
         <div class="features-grid">
-          <div class="feature-card">
-            <div class="feature-icon">⚔️</div>
-            <h3>PvP режим</h3>
-            <p>Классический бой без полёта. Честный PvP на карте.</p>
-          </div>
-          <div class="feature-card">
-            <div class="feature-icon">🏗️</div>
-            <h3>Build режим</h3>
-            <p>Стройка, toolgun, physgun и полёт (noclip).</p>
-          </div>
-          <div class="feature-card">
-            <div class="feature-icon">🛡️</div>
-            <h3>Admin режим</h3>
-            <p>Полный контроль для администрации сервера.</p>
-          </div>
-          <div class="feature-card">
-            <div class="feature-icon">🔑</div>
-            <h3>Локальные привилегии</h3>
-            <p>Без внешних донат-систем — всё на сервере.</p>
-          </div>
+          <div class="feature-card"><div class="feature-icon">⚔️</div><h3>PvP режим</h3><p>Классический бой без полёта. Честный PvP на карте.</p></div>
+          <div class="feature-card"><div class="feature-icon">🏗️</div><h3>Build режим</h3><p>Стройка, toolgun, physgun и полёт (noclip).</p></div>
+          <div class="feature-card"><div class="feature-icon">🛡️</div><h3>Admin режим</h3><p>Полный контроль для администрации сервера.</p></div>
+          <div class="feature-card"><div class="feature-icon">🔑</div><h3>Локальные привилегии</h3><p>Без внешних донат-систем — всё на сервере.</p></div>
         </div>
       </div>
     </section>
@@ -141,7 +112,6 @@
     </div>
   </footer>
 
-  <!-- Auth modals -->
   <div class="modal-overlay" id="modal-login">
     <div class="modal">
       <h2>Вход</h2>
@@ -167,33 +137,19 @@
     </div>
   </div>
 
-  <!-- Posts window -->
-  <div class="win-overlay" id="win-posts">
-    <div class="win">
-      <div class="win-head">
-        <h3>📝 Лента сообщества</h3>
-        <button class="win-close" data-close="win-posts">×</button>
+  <div class="modal-overlay" id="modal-profile">
+    <div class="modal">
+      <h2>Мой профиль</h2>
+      <p class="sub">Ник и аватар</p>
+      <div class="profile-preview">
+        <div class="profile-av-big" id="prof-av-preview">S</div>
+        <img id="prof-av-img" class="profile-av-img" alt="" style="display:none" />
       </div>
-      <div class="win-body" id="posts-list"></div>
-      <div class="win-foot">
-        <textarea id="post-input" rows="2" placeholder="Написать пост… (нужен вход)"></textarea>
-        <button class="btn btn-primary" id="post-send">Отправить</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Chat window -->
-  <div class="win-overlay" id="win-chat">
-    <div class="win">
-      <div class="win-head">
-        <h3>💬 Чат сообщества</h3>
-        <button class="win-close" data-close="win-chat">×</button>
-      </div>
-      <div class="win-body" id="chat-list"></div>
-      <div class="win-foot">
-        <input id="chat-input" placeholder="Сообщение… (нужен вход)" maxlength="500" />
-        <button class="btn btn-primary" id="chat-send">➤</button>
-      </div>
+      <div class="field"><label>Ник</label><input id="prof-name" maxlength="24" /></div>
+      <div class="field"><label>Аватар (URL картинки)</label><input id="prof-avatar" placeholder="https://... или оставь пустым" /></div>
+      <div class="field"><label>Или загрузи файл</label><input id="prof-file" type="file" accept="image/*" /></div>
+      <button class="btn btn-primary" style="width:100%" id="save-profile">Сохранить</button>
+      <p class="form-msg" id="msg-profile"></p>
     </div>
   </div>
 
