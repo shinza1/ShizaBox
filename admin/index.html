@@ -2,154 +2,166 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Админ — ShizaBox</title>
   <link rel="stylesheet" href="../css/style.css" />
-  <style>
-    body { background: var(--bg); }
-    .admin-wrap { display: flex; min-height: 100vh; }
-    .admin-side {
-      width: 240px; background: var(--card2); border-right: 1px solid var(--border);
-      padding: 20px 14px; flex-shrink: 0;
-    }
-    .admin-side h1 { font-size: 1.1rem; margin-bottom: 4px; }
-    .admin-side .sub { color: var(--muted); font-size: 0.8rem; margin-bottom: 20px; }
-    .admin-nav button {
-      width: 100%; text-align: left; background: none; border: 0;
-      color: var(--muted); padding: 11px 12px; border-radius: 10px;
-      font-family: inherit; font-size: 0.92rem; font-weight: 600;
-      cursor: pointer; margin-bottom: 4px;
-    }
-    .admin-nav button:hover { background: var(--card); color: var(--text); }
-    .admin-nav button.active { background: var(--green-dim); color: var(--green); }
-    .admin-main { flex: 1; padding: 28px 32px; overflow-y: auto; }
-    .admin-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 22px; margin-bottom: 18px; max-width: 720px;
-    }
-    .admin-card h3 { margin-bottom: 14px; font-size: 1.1rem; }
-    .admin-card textarea { min-height: 120px; width: 100%; }
-    .server-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-      padding: 14px; background: var(--bg); border-radius: 12px;
-      border: 1px solid var(--border); margin-bottom: 12px;
-    }
-    .server-row .full { grid-column: 1 / -1; }
-    .gate {
-      position: fixed; inset: 0; background: var(--bg);
-      display: flex; align-items: center; justify-content: center; z-index: 50;
-    }
-    .gate.hidden { display: none; }
-    .user-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem;
-    }
-    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; max-width: 720px; }
-    .stat-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px; text-align: center;
-    }
-    .stat-box strong { display: block; font-size: 1.5rem; color: var(--green); }
-    .stat-box span { font-size: 0.8rem; color: var(--muted); }
-    @media (max-width: 800px) {
-      .admin-wrap { flex-direction: column; }
-      .admin-side { width: 100%; }
-      .server-row { grid-template-columns: 1fr; }
-      .stat-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <link rel="icon" href="../img/logo_sandbox.webp" />
 </head>
-<body>
-  <div class="gate" id="gate">
-    <div class="modal" style="display:block">
-      <h2>Админ-панель</h2>
-      <p class="sub">Вход только для администрации</p>
-      <div class="field"><label>Логин</label><input id="gate-user" /></div>
-      <div class="field"><label>Пароль</label><input id="gate-pass" type="password" /></div>
-      <button class="btn btn-primary" style="width:100%" id="gate-go">Войти</button>
-      <p class="form-msg" id="gate-msg"></p>
-      <p class="modal-switch"><a href="../">← На сайт</a></p>
+<body class="admin-body">
+  <div id="login-view" class="admin-login-wrap">
+    <div class="admin-login-box">
+      <img src="../img/logo_sandbox.webp" alt="" class="admin-login-logo" />
+      <h1>Админ-панель</h1>
+      <p>ShizaBox · shinza</p>
+      <form id="admin-login-form">
+        <label>Ник</label>
+        <input type="text" name="username" required placeholder="shinza" autocomplete="username" />
+        <label>Пароль</label>
+        <input type="password" name="password" required autocomplete="current-password" />
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:20px">Войти</button>
+        <p class="form-msg" id="admin-login-msg"></p>
+      </form>
+      <p class="admin-back"><a href="../index.html">← На сайт</a></p>
     </div>
   </div>
 
-  <div class="admin-wrap" id="panel" style="display:none">
-    <aside class="admin-side">
-      <h1>ShizaBox</h1>
-      <div class="sub">Админ-панель</div>
-      <nav class="admin-nav">
-        <button class="active" data-sec="dash">Обзор</button>
-        <button data-sec="links">Ссылки</button>
-        <button data-sec="servers">Серверы</button>
-        <button data-sec="rules">Правила</button>
-        <button data-sec="users">Пользователи</button>
-        <button data-sec="content">Посты / Чат</button>
-      </nav>
-      <div style="margin-top:24px">
-        <a href="../" class="btn btn-ghost btn-sm" style="width:100%">← На сайт</a>
-      </div>
-    </aside>
-    <main class="admin-main">
-      <div id="sec-dash">
-        <h2 style="margin-bottom:18px">Обзор</h2>
-        <div class="stat-grid">
-          <div class="stat-box"><strong id="st-users">0</strong><span>аккаунтов</span></div>
-          <div class="stat-box"><strong id="st-posts">0</strong><span>постов</span></div>
-          <div class="stat-box"><strong id="st-chat">0</strong><span>сообщений</span></div>
-        </div>
-        <div class="admin-card">
-          <h3>Быстрые действия</h3>
-          <p style="color:var(--muted);font-size:0.9rem;margin-bottom:12px">Данные хранятся в localStorage браузера (демо). Для боевого сайта нужен бэкенд.</p>
-          <button class="btn btn-danger btn-sm" id="clear-posts">Очистить посты</button>
-          <button class="btn btn-danger btn-sm" id="clear-chat">Очистить чат</button>
+  <div id="panel-view" style="display:none">
+    <header class="admin-header">
+      <div class="admin-header-inner">
+        <a href="../index.html" class="logo">
+          <img src="../img/logo_sandbox.webp" class="logo-img" alt="" />
+          <span>ShizaBox <small>Admin</small></span>
+        </a>
+        <nav class="admin-top-nav" id="admin-top-nav">
+          <button type="button" class="active" data-section="dashboard">Обзор</button>
+          <button type="button" data-section="general">Ссылки</button>
+          <button type="button" data-section="servers">Серверы</button>
+          <button type="button" data-section="rules">Правила</button>
+          <button type="button" data-section="tickets">Техподдержка <span id="ticket-badge" class="badge" style="display:none">0</span></button>
+          <button type="button" data-section="posts">Посты</button>
+          <button type="button" data-section="users">Пользователи</button>
+        </nav>
+        <div class="admin-header-actions">
+          <a class="btn btn-ghost" href="../index.html">На сайт</a>
+          <button class="btn btn-primary" type="button" id="admin-logout">Выйти</button>
         </div>
       </div>
+    </header>
 
-      <div id="sec-links" style="display:none">
-        <h2 style="margin-bottom:18px">Ссылки</h2>
-        <div class="admin-card">
-          <div class="field"><label>Discord</label><input id="cfg-discord" /></div>
-          <div class="field"><label>Название сайта</label><input id="cfg-name" /></div>
-          <button class="btn btn-primary" id="save-links">Сохранить</button>
-          <p class="form-msg" id="msg-links"></p>
-        </div>
-      </div>
+    <main class="admin-content">
+      <div class="admin-content-inner">
+        <h1 id="section-title">Обзор</h1>
+        <p class="admin-sub" id="section-sub">Статистика сайта</p>
 
-      <div id="sec-servers" style="display:none">
-        <h2 style="margin-bottom:18px">Серверы</h2>
-        <div class="admin-card">
-          <div id="servers-editor"></div>
-          <button class="btn btn-ghost btn-sm" id="add-server" style="margin-top:8px">+ Добавить сервер</button>
-          <button class="btn btn-primary" id="save-servers" style="margin-top:14px">Сохранить серверы</button>
-          <p class="form-msg" id="msg-servers"></p>
+        <div class="admin-section" id="sec-dashboard">
+          <div class="admin-stats">
+            <div class="admin-stat"><strong id="stat-users">0</strong><span>пользователей</span></div>
+            <div class="admin-stat"><strong id="stat-tickets">0</strong><span>открытых тикетов</span></div>
+            <div class="admin-stat"><strong id="stat-posts">0</strong><span>постов</span></div>
+            <div class="admin-stat"><strong id="stat-server">—</strong><span>сервер</span></div>
+          </div>
+          <div class="admin-card">
+            <h3>Быстрые действия</h3>
+            <div class="admin-actions">
+              <button type="button" class="btn btn-primary" data-jump="servers">Вкл/выкл сервер</button>
+              <button type="button" class="btn btn-ghost" data-jump="tickets">Тикеты</button>
+              <button type="button" class="btn btn-ghost" data-jump="general">Discord / ссылки</button>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div id="sec-rules" style="display:none">
-        <h2 style="margin-bottom:18px">Правила</h2>
-        <div class="admin-card">
-          <h3>HTML правил</h3>
-          <textarea id="cfg-rules" rows="12"></textarea>
-          <button class="btn btn-primary" style="margin-top:14px" id="save-rules">Сохранить</button>
-          <p class="form-msg" id="msg-rules"></p>
+        <div class="admin-section" id="sec-general" style="display:none">
+          <div class="admin-card">
+            <h3>Основные настройки</h3>
+            <div class="form-grid">
+              <div>
+                <label>Название сайта</label>
+                <input type="text" id="cfg-sitename" />
+              </div>
+              <div>
+                <label>Discord URL</label>
+                <input type="url" id="cfg-discord" placeholder="https://discord.gg/..." />
+              </div>
+            </div>
+            <label>Слоган</label>
+            <textarea id="cfg-tagline" rows="2"></textarea>
+            <label>Картинка hero</label>
+            <input type="text" id="cfg-hero" placeholder="img/scene_epic.webp" />
+            <div class="admin-actions">
+              <button class="btn btn-primary" type="button" id="save-general">Сохранить</button>
+            </div>
+            <p class="form-msg" id="msg-general"></p>
+          </div>
         </div>
-      </div>
 
-      <div id="sec-users" style="display:none">
-        <h2 style="margin-bottom:18px">Пользователи</h2>
-        <div class="admin-card">
-          <div id="users-list"></div>
+        <div class="admin-section" id="sec-servers" style="display:none">
+          <div class="admin-card">
+            <div class="server-admin-head">
+              <h3>Сервер #1</h3>
+              <label class="switch">
+                <input type="checkbox" id="srv-enabled" />
+                <span class="switch-ui"></span>
+                <span class="switch-label" id="srv-enabled-label">Выключен</span>
+              </label>
+            </div>
+            <p class="hint">Если выключен — карточка сервера не показывается на сайте (сервер ещё не запущен).</p>
+            <div class="form-grid">
+              <div>
+                <label>Название</label>
+                <input type="text" id="srv-name" />
+              </div>
+              <div>
+                <label>IP:PORT</label>
+                <input type="text" id="srv-ip" placeholder="127.0.0.1:27015" />
+              </div>
+              <div>
+                <label>Карта</label>
+                <input type="text" id="srv-map" />
+              </div>
+              <div>
+                <label>Слоты</label>
+                <input type="number" id="srv-max" min="1" max="128" />
+              </div>
+            </div>
+            <label>Картинка</label>
+            <input type="text" id="srv-img" />
+            <div class="admin-actions">
+              <button class="btn btn-primary" type="button" id="save-servers">Сохранить</button>
+            </div>
+            <p class="form-msg" id="msg-servers"></p>
+          </div>
         </div>
-      </div>
 
-      <div id="sec-content" style="display:none">
-        <h2 style="margin-bottom:18px">Контент</h2>
-        <div class="admin-card">
-          <h3>Последние посты</h3>
-          <div id="admin-posts" style="max-height:280px;overflow:auto"></div>
+        <div class="admin-section" id="sec-rules" style="display:none">
+          <div class="admin-card">
+            <h3>Правила (HTML)</h3>
+            <textarea id="cfg-rules" rows="14"></textarea>
+            <div class="admin-actions">
+              <button class="btn btn-primary" type="button" id="save-rules">Сохранить</button>
+            </div>
+            <p class="form-msg" id="msg-rules"></p>
+          </div>
         </div>
-        <div class="admin-card">
-          <h3>Последние сообщения чата</h3>
-          <div id="admin-chat" style="max-height:280px;overflow:auto"></div>
+
+        <div class="admin-section" id="sec-tickets" style="display:none">
+          <div class="admin-card">
+            <h3>Обращения в техподдержку</h3>
+            <div id="admin-tickets" class="ticket-list"></div>
+          </div>
+        </div>
+
+        <div class="admin-section" id="sec-posts" style="display:none">
+          <div class="admin-card">
+            <h3>Посты ленты</h3>
+            <div id="admin-posts"></div>
+          </div>
+        </div>
+
+        <div class="admin-section" id="sec-users" style="display:none">
+          <div class="admin-card">
+            <h3>Пользователи</h3>
+            <div id="users-list"></div>
+          </div>
         </div>
       </div>
     </main>

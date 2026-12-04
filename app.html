@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ShizaBox — Сообщество</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="icon" href="img/logo_sandbox.webp" />
+</head>
+<body class="app-body">
+  <div class="kit-layout">
+    <aside class="kit-side">
+      <div class="kit-brand">
+        <img src="img/logo_sandbox.webp" alt="" />
+        <span>ShizaBox</span>
+      </div>
+      <div class="kit-cat">Основное</div>
+      <button type="button" class="kit-item active" data-view="feed">
+        <img src="img/emotes/poggers.gif" alt="" /> Лента
+      </button>
+      <button type="button" class="kit-item" data-view="support">
+        <img src="img/emotes/pepe_think.gif" alt="" /> Техподдержка
+      </button>
+      <div class="kit-cat">Аккаунт</div>
+      <div class="kit-user" id="kit-user">Гость</div>
+      <button type="button" class="kit-item" id="kit-login">Войти</button>
+      <a class="kit-item" href="index.html">← На сайт</a>
+      <a class="kit-item kit-admin" href="admin/index.html" id="kit-admin" style="display:none">Админка</a>
+    </aside>
+
+    <main class="kit-main">
+      <!-- FEED -->
+      <section class="kit-view active" id="view-feed">
+        <header class="kit-top">
+          <h1>Лента</h1>
+          <input type="search" id="feed-search" placeholder="Поиск постов..." />
+        </header>
+        <div class="kit-scroll">
+          <div class="feed-compose" id="feed-compose" style="display:none">
+            <textarea id="feed-text" rows="3" placeholder="Что нового на ShizaBox?"></textarea>
+            <button class="btn btn-primary" type="button" id="feed-submit">Опубликовать</button>
+          </div>
+          <div id="feed-list" class="feed-list"></div>
+          <div id="feed-empty" class="kit-empty" style="display:none">
+            <div class="kit-empty-ico">📝</div>
+            <h3>Пока пусто</h3>
+            <p>Войди и напиши первый пост</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUPPORT -->
+      <section class="kit-view" id="view-support">
+        <header class="kit-top">
+          <h1>Техподдержка</h1>
+        </header>
+        <div class="kit-scroll">
+          <div id="support-need-login" class="kit-empty">
+            <img src="img/emotes/pepe_think.gif" alt="" class="emote-lg" />
+            <h3>Нужен вход</h3>
+            <p>Чтобы создать обращение, войди в аккаунт</p>
+            <button class="btn btn-primary" type="button" id="support-login-btn">Войти</button>
+          </div>
+          <div id="support-app" style="display:none">
+            <form id="support-form" class="support-form kit-card">
+              <label>Тема</label>
+              <input type="text" name="subject" required maxlength="80" placeholder="Кратко о проблеме" />
+              <label>Сообщение</label>
+              <textarea name="body" required rows="4" maxlength="2000" placeholder="Опиши подробнее"></textarea>
+              <button class="btn btn-primary" type="submit">Отправить обращение</button>
+              <p class="form-msg" id="support-msg"></p>
+            </form>
+            <h3 class="kit-section-title">Мои обращения</h3>
+            <div id="support-tickets" class="ticket-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- auth modal -->
+  <div class="modal-overlay" id="modal-auth">
+    <div class="modal">
+      <button class="modal-close" data-close type="button">&times;</button>
+      <div class="modal-tabs">
+        <button class="tab active" data-tab="login" type="button">Вход</button>
+        <button class="tab" data-tab="register" type="button">Регистрация</button>
+      </div>
+      <form id="form-login" class="auth-form">
+        <label>Ник</label>
+        <input type="text" name="username" required />
+        <label>Пароль</label>
+        <input type="password" name="password" required />
+        <button type="submit" class="btn btn-primary btn-block">Войти</button>
+        <p class="form-msg" id="login-msg"></p>
+      </form>
+      <form id="form-register" class="auth-form" style="display:none">
+        <label>Ник</label>
+        <input type="text" name="username" required minlength="3" />
+        <label>Пароль</label>
+        <input type="password" name="password" required minlength="4" />
+        <label>Повтор</label>
+        <input type="password" name="password2" required />
+        <button type="submit" class="btn btn-primary btn-block">Создать</button>
+        <p class="form-msg" id="register-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

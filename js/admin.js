@@ -1,197 +1,271 @@
 (function () {
-  'use strict';
-  function $(id) { return document.getElementById(id); }
-  function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const cfg = getConfig();
+  const loginView = document.getElementById('login-view');
+  const panelView = document.getElementById('panel-view');
+
+  function isAdminSession() {
+    const s = getSession();
+    return s && s.role === 'admin';
   }
 
-  function tryLogin(u, p) {
-    u = String(u || '').trim().toLowerCase();
-    p = String(p || '');
-    // direct check + function
-    if (u === 'shinza' && p === '210583') return true;
-    if (typeof window.__SBX_AUTH === 'function' && window.__SBX_AUTH(u, p)) return true;
-    return false;
+  function showPanel() {
+    loginView.style.display = 'none';
+    panelView.style.display = 'block';
+    loadForm();
+    renderDashboard();
+    renderTickets();
+    renderPosts();
+    renderUsers();
   }
 
-  function enterPanel() {
-    setSession({ name: 'shinza', avatar: '', admin: true });
-    $('gate').classList.add('hidden');
-    $('panel').style.display = 'flex';
-    boot();
+  function showLogin() {
+    loginView.style.display = 'flex';
+    panelView.style.display = 'none';
   }
 
-  var session = getSession();
-  if (session && session.admin) {
-    $('gate').classList.add('hidden');
-    $('panel').style.display = 'flex';
-    boot();
-  }
+  if (isAdminSession()) showPanel();
+  else showLogin();
 
-  function doGateLogin() {
-    var u = ($('gate-user').value || '').trim();
-    var p = $('gate-pass').value || '';
-    if (tryLogin(u, p)) {
-      enterPanel();
+  document.getElementById('admin-login-form')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const username = String(fd.get('username') || '').trim();
+    const password = String(fd.get('password') || '');
+    const msg = document.getElementById('admin-login-msg');
+    if (
+      username.toLowerCase() === (cfg.admin.username || 'shinza').toLowerCase() &&
+      password === (cfg.admin.password || '210583')
+    ) {
+      setSession({ username: cfg.admin.username, role: 'admin' });
+      msg.className = 'form-msg ok';
+      msg.textContent = 'Успешно';
+      setTimeout(showPanel, 250);
     } else {
-      $('gate-msg').textContent = 'Неверный логин или пароль';
-      $('gate-msg').className = 'form-msg err';
+      msg.className = 'form-msg error';
+      msg.textContent = 'Неверный логин или пароль';
     }
-  }
-
-  $('gate-go').onclick = doGateLogin;
-  ['gate-user', 'gate-pass'].forEach(function (id) {
-    var el = $(id);
-    if (el) el.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); doGateLogin(); }
-    });
   });
 
-  function boot() {
-    var cfg = getConfig();
+  document.getElementById('admin-logout')?.addEventListener('click', () => {
+    setSession(null);
+    showLogin();
+  });
 
-    document.querySelectorAll('.admin-nav button').forEach(function (btn) {
-      btn.onclick = function () {
-        document.querySelectorAll('.admin-nav button').forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        ['dash', 'links', 'servers', 'rules', 'users', 'content'].forEach(function (id) {
-          var el = $('sec-' + id);
-          if (el) el.style.display = btn.getAttribute('data-sec') === id ? '' : 'none';
-        });
-        if (btn.getAttribute('data-sec') === 'content') renderContent();
-        if (btn.getAttribute('data-sec') === 'users') renderUsers();
-        if (btn.getAttribute('data-sec') === 'dash') renderDash();
-      };
+  const titles = {
+    dashboard: ['Обзор', 'Статистика сайта'],
+    general: ['Ссылки', 'Discord, название, слоган'],
+    servers: ['Серверы', 'IP и включение на сайте'],
+    rules: ['Правила', 'Текст правил на сайте'],
+    tickets: ['Техподдержка', 'Ответы игрокам'],
+    posts: ['Посты', 'Модерация ленты'],
+    users: ['Пользователи', 'Список аккаунтов']
+  };
+
+  function showSection(sec) {
+    document.querySelectorAll('#admin-top-nav button').forEach(b => {
+      b.classList.toggle('active', b.dataset.section === sec);
     });
+    document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
+    const el = document.getElementById('sec-' + sec);
+    if (el) el.style.display = 'block';
+    const t = titles[sec] || ['', ''];
+    document.getElementById('section-title').textContent = t[0];
+    document.getElementById('section-sub').textContent = t[1];
+    if (sec === 'tickets') renderTickets();
+    if (sec === 'posts') renderPosts();
+    if (sec === 'users') renderUsers();
+    if (sec === 'dashboard') renderDashboard();
+  }
 
-    $('cfg-discord').value = cfg.discord || '';
-    $('cfg-name').value = cfg.siteName || 'ShizaBox';
-    $('cfg-rules').value = cfg.rulesHtml || '';
-    renderServerEditor(cfg.servers || []);
-    renderDash();
-    renderUsers();
-    renderContent();
+  document.querySelectorAll('#admin-top-nav button').forEach(b => {
+    b.addEventListener('click', () => showSection(b.dataset.section));
+  });
+  document.querySelectorAll('[data-jump]').forEach(b => {
+    b.addEventListener('click', () => showSection(b.dataset.jump));
+  });
 
-    $('save-links').onclick = function () {
-      cfg = getConfig();
-      cfg.discord = $('cfg-discord').value.trim();
-      cfg.siteName = $('cfg-name').value.trim() || 'ShizaBox';
-      saveConfig(cfg);
-      $('msg-links').textContent = 'Сохранено';
-      $('msg-links').className = 'form-msg ok';
-    };
+  function updateEnabledLabel() {
+    const on = document.getElementById('srv-enabled')?.checked;
+    const lab = document.getElementById('srv-enabled-label');
+    if (lab) lab.textContent = on ? 'Включён на сайте' : 'Выключен (скрыт)';
+  }
 
-    $('save-rules').onclick = function () {
-      cfg = getConfig();
-      cfg.rulesHtml = $('cfg-rules').value;
-      saveConfig(cfg);
-      $('msg-rules').textContent = 'Сохранено';
-      $('msg-rules').className = 'form-msg ok';
-    };
+  function loadForm() {
+    const c = getConfig();
+    document.getElementById('cfg-sitename').value = c.siteName || 'ShizaBox';
+    document.getElementById('cfg-tagline').value = c.tagline || '';
+    document.getElementById('cfg-discord').value = c.discord || '';
+    document.getElementById('cfg-hero').value = c.heroImage || 'img/scene_epic.webp';
+    document.getElementById('cfg-rules').value = c.rulesHtml || '';
+    const s = (c.servers && c.servers[0]) || {};
+    document.getElementById('srv-name').value = s.name || '';
+    document.getElementById('srv-ip').value = s.ip || '';
+    document.getElementById('srv-map').value = s.map || '';
+    document.getElementById('srv-max').value = s.maxPlayers || 64;
+    document.getElementById('srv-img').value = s.image || 'img/scene_chaos.webp';
+    document.getElementById('srv-enabled').checked = s.enabled !== false;
+    updateEnabledLabel();
+  }
 
-    $('add-server').onclick = function () {
-      var html = serverRowHtml({
-        id: 's' + Date.now().toString(36),
-        name: 'Новый сервер',
-        ip: '127.0.0.1:27015',
-        map: 'gm_construct',
-        maxPlayers: 64,
-        image: 'img/scene_chaos.webp',
-        enabled: true
-      });
-      $('servers-editor').insertAdjacentHTML('beforeend', html);
-      bindServerRemoves();
-    };
+  document.getElementById('srv-enabled')?.addEventListener('change', updateEnabledLabel);
 
-    $('save-servers').onclick = function () {
-      var servers = [];
-      document.querySelectorAll('#servers-editor .server-row').forEach(function (row) {
-        servers.push({
-          id: row.querySelector('[data-f=id]').value || ('s' + Date.now()),
-          name: row.querySelector('[data-f=name]').value,
-          ip: row.querySelector('[data-f=ip]').value,
-          map: row.querySelector('[data-f=map]').value,
-          maxPlayers: parseInt(row.querySelector('[data-f=max]').value, 10) || 64,
-          image: row.querySelector('[data-f=image]').value || 'img/scene_chaos.webp',
-          enabled: row.querySelector('[data-f=enabled]').checked
-        });
-      });
-      cfg = getConfig();
-      cfg.servers = servers;
-      saveConfig(cfg);
-      $('msg-servers').textContent = 'Серверы сохранены';
-      $('msg-servers').className = 'form-msg ok';
-    };
+  function flash(id, text, ok) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = 'form-msg ' + (ok ? 'ok' : 'error');
+    el.textContent = text;
+    setTimeout(() => { el.textContent = ''; }, 2500);
+  }
 
-    if ($('clear-posts')) {
-      $('clear-posts').onclick = function () {
-        if (confirm('Удалить все посты?')) { savePosts([]); renderDash(); renderContent(); }
-      };
+  function renderDashboard() {
+    const c = getConfig();
+    const s = (c.servers && c.servers[0]) || {};
+    document.getElementById('stat-users').textContent = getUsers().length;
+    document.getElementById('stat-tickets').textContent = getTickets().filter(t => t.status === 'open').length;
+    document.getElementById('stat-posts').textContent = getPosts().length;
+    document.getElementById('stat-server').textContent = s.enabled === false ? 'Выкл' : 'Вкл';
+  }
+
+  document.getElementById('save-general')?.addEventListener('click', () => {
+    const c = getConfig();
+    c.siteName = document.getElementById('cfg-sitename').value.trim() || 'ShizaBox';
+    c.tagline = document.getElementById('cfg-tagline').value.trim();
+    c.discord = document.getElementById('cfg-discord').value.trim();
+    c.heroImage = document.getElementById('cfg-hero').value.trim() || 'img/scene_epic.webp';
+    saveConfig(c);
+    flash('msg-general', 'Сохранено', true);
+  });
+
+  document.getElementById('save-servers')?.addEventListener('click', () => {
+    const c = getConfig();
+    c.servers = [{
+      id: 'main',
+      name: document.getElementById('srv-name').value.trim() || 'ShizaBox',
+      ip: document.getElementById('srv-ip').value.trim() || '127.0.0.1:27015',
+      map: document.getElementById('srv-map').value.trim(),
+      maxPlayers: parseInt(document.getElementById('srv-max').value, 10) || 64,
+      image: document.getElementById('srv-img').value.trim() || 'img/scene_chaos.webp',
+      enabled: document.getElementById('srv-enabled').checked
+    }];
+    saveConfig(c);
+    flash('msg-servers', document.getElementById('srv-enabled').checked ? 'Сохранено · сервер виден на сайте' : 'Сохранено · сервер скрыт', true);
+    renderDashboard();
+  });
+
+  document.getElementById('save-rules')?.addEventListener('click', () => {
+    const c = getConfig();
+    c.rulesHtml = document.getElementById('cfg-rules').value;
+    saveConfig(c);
+    flash('msg-rules', 'Правила сохранены', true);
+  });
+
+  function renderTickets() {
+    const el = document.getElementById('admin-tickets');
+    const badge = document.getElementById('ticket-badge');
+    if (!el) return;
+    const tickets = getTickets().slice().sort((a, b) => b.updatedAt - a.updatedAt);
+    const openCount = tickets.filter(t => t.status === 'open').length;
+    if (badge) {
+      badge.style.display = openCount ? 'inline-block' : 'none';
+      badge.textContent = openCount;
     }
-    if ($('clear-chat')) {
-      $('clear-chat').onclick = function () {
-        if (confirm('Очистить чат?')) { saveChat([]); renderDash(); renderContent(); }
-      };
+    if (!tickets.length) {
+      el.innerHTML = '<p style="color:var(--muted)">Обращений нет</p>';
+      return;
     }
-  }
+    el.innerHTML = tickets.map(t => {
+      const replies = (t.replies || []).map(r => `
+        <div class="ticket-reply ${r.byAdmin ? 'admin' : 'user'}">
+          <strong>${escapeHtml(r.author)}${r.byAdmin ? ' · админ' : ''}</strong>
+          <p>${escapeHtml(r.text)}</p>
+        </div>
+      `).join('');
+      return `
+        <div class="ticket-card">
+          <div class="ticket-top">
+            <strong>${escapeHtml(t.subject)}</strong>
+            <span class="ticket-status ${t.status}">${t.status === 'open' ? 'Открыто' : 'Закрыто'}</span>
+          </div>
+          <div class="post-time">${escapeHtml(t.user)} · ${new Date(t.createdAt).toLocaleString('ru-RU')}</div>
+          <p class="ticket-body">${escapeHtml(t.body)}</p>
+          ${replies}
+          <div class="ticket-reply-form">
+            <textarea data-tid="${t.id}" rows="2" placeholder="Ответ игроку..."></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+              <button class="btn btn-primary btn-sm" type="button" data-reply="${t.id}">Ответить</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-close="${t.id}">Закрыть</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-del="${t.id}">Удалить</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
 
-  function serverRowHtml(s) {
-    return '<div class="server-row">' +
-      '<input type="hidden" data-f="id" value="' + esc(s.id || '') + '" />' +
-      '<div class="field"><label>Название</label><input data-f="name" value="' + esc(s.name || '') + '" /></div>' +
-      '<div class="field"><label>IP:PORT</label><input data-f="ip" value="' + esc(s.ip || '') + '" /></div>' +
-      '<div class="field"><label>Карта</label><input data-f="map" value="' + esc(s.map || '') + '" /></div>' +
-      '<div class="field"><label>Слоты</label><input data-f="max" type="number" value="' + (s.maxPlayers || 64) + '" /></div>' +
-      '<div class="field full"><label>Картинка (путь)</label><input data-f="image" value="' + esc(s.image || '') + '" /></div>' +
-      '<div class="full" style="display:flex;justify-content:space-between;align-items:center">' +
-      '<label style="font-size:0.85rem;color:var(--muted)"><input type="checkbox" data-f="enabled" ' + (s.enabled !== false ? 'checked' : '') + ' /> Включён</label>' +
-      '<button type="button" class="btn btn-danger btn-sm rm-server">Удалить</button>' +
-      '</div></div>';
-  }
-
-  function renderServerEditor(servers) {
-    $('servers-editor').innerHTML = (servers || []).map(serverRowHtml).join('');
-    bindServerRemoves();
-  }
-
-  function bindServerRemoves() {
-    document.querySelectorAll('.rm-server').forEach(function (btn) {
-      btn.onclick = function () { btn.closest('.server-row').remove(); };
+    el.querySelectorAll('[data-reply]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.reply;
+        const ta = el.querySelector(`textarea[data-tid="${id}"]`);
+        const text = (ta?.value || '').trim();
+        if (!text) return;
+        const tickets = getTickets();
+        const t = tickets.find(x => x.id === id);
+        if (!t) return;
+        const session = getSession();
+        t.replies = t.replies || [];
+        t.replies.push({ author: session?.username || 'shinza', text, byAdmin: true, ts: Date.now() });
+        t.updatedAt = Date.now();
+        saveTickets(tickets);
+        renderTickets();
+        renderDashboard();
+      });
+    });
+    el.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tickets = getTickets();
+        const t = tickets.find(x => x.id === btn.dataset.close);
+        if (t) { t.status = 'closed'; t.updatedAt = Date.now(); saveTickets(tickets); renderTickets(); renderDashboard(); }
+      });
+    });
+    el.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!confirm('Удалить обращение?')) return;
+        saveTickets(getTickets().filter(x => x.id !== btn.dataset.del));
+        renderTickets();
+        renderDashboard();
+      });
     });
   }
 
-  function renderDash() {
-    $('st-users').textContent = getUsers().length;
-    $('st-posts').textContent = getPosts().length;
-    $('st-chat').textContent = getChat().length;
+  function renderPosts() {
+    const el = document.getElementById('admin-posts');
+    if (!el) return;
+    const posts = getPosts().slice().sort((a, b) => b.ts - a.ts);
+    if (!posts.length) { el.innerHTML = '<p style="color:var(--muted)">Постов нет</p>'; return; }
+    el.innerHTML = posts.map(p => `
+      <div class="ticket-card">
+        <strong>${escapeHtml(p.author)}</strong>
+        <span class="post-time">${new Date(p.ts).toLocaleString('ru-RU')}</span>
+        <p>${escapeHtml(p.text)}</p>
+        <button class="btn btn-ghost btn-sm" data-delpost="${p.id}">Удалить</button>
+      </div>
+    `).join('');
+    el.querySelectorAll('[data-delpost]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!confirm('Удалить пост?')) return;
+        savePosts(getPosts().filter(p => p.id !== btn.dataset.delpost));
+        renderPosts();
+        renderDashboard();
+      });
+    });
   }
 
   function renderUsers() {
-    var users = getUsers();
-    if (!users.length) {
-      $('users-list').innerHTML = '<p style="color:var(--muted)">Пока нет зарегистрированных</p>';
-      return;
-    }
-    $('users-list').innerHTML = users.map(function (u) {
-      return '<div class="user-row"><span><strong>' + esc(u.name) + '</strong></span>' +
-        '<span style="color:var(--muted);font-size:0.8rem">' + new Date(u.ts || 0).toLocaleString('ru-RU') + '</span></div>';
-    }).join('');
-  }
-
-  function renderContent() {
-    var posts = getPosts().slice().reverse().slice(0, 30);
-    $('admin-posts').innerHTML = posts.length
-      ? posts.map(function (p) {
-          return '<div class="user-row"><div><strong>' + esc(p.author) + '</strong>: ' + esc(p.text).slice(0, 120) + '</div></div>';
-        }).join('')
-      : '<p style="color:var(--muted)">Нет постов</p>';
-
-    var chat = getChat().slice().reverse().slice(0, 40);
-    $('admin-chat').innerHTML = chat.length
-      ? chat.map(function (m) {
-          return '<div class="user-row"><div><strong>' + esc(m.author) + '</strong>: ' + esc(m.text).slice(0, 120) + '</div></div>';
-        }).join('')
-      : '<p style="color:var(--muted)">Чат пуст</p>';
+    const el = document.getElementById('users-list');
+    if (!el) return;
+    const users = getUsers();
+    if (!users.length) { el.innerHTML = '<p style="color:var(--muted)">Пока никто не регистрировался</p>'; return; }
+    el.innerHTML = users.map(u =>
+      `<div class="user-row"><span>${escapeHtml(u.username)}</span><span class="post-time">${new Date(u.createdAt || 0).toLocaleDateString('ru-RU')}</span></div>`
+    ).join('');
   }
 })();

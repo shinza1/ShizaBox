@@ -2,43 +2,48 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ShizaBox — Sandbox DarkRP</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="icon" href="img/logo_sandbox.webp" type="image/webp" />
 </head>
 <body>
-  <header class="header">
+  <div class="bg-glow"></div>
+
+  <header class="header" id="top">
     <div class="container header-inner">
       <a href="index.html" class="logo">
-        <img src="img/logo_sandbox.webp" alt="" class="logo-img" />
+        <img src="img/logo_sandbox.webp" alt="ShizaBox" class="logo-img" />
         <span>ShizaBox</span>
       </a>
-      <nav class="nav">
+      <nav class="nav" id="main-nav">
         <a href="#servers">Серверы</a>
         <a href="#gallery">Галерея</a>
         <a href="#rules">Правила</a>
         <a href="#about">О проекте</a>
-        <a href="posts.html">Посты</a>
-        <a href="chat.html">Чат</a>
+        <button type="button" class="nav-btn" id="btn-open-feed">
+          <img src="img/emotes/poggers.gif" class="emote" alt="" /> Посты
+        </button>
+        <button type="button" class="nav-btn" id="btn-open-support">
+          <img src="img/emotes/pepe_think.gif" class="emote" alt="" /> Техподдержка
+        </button>
       </nav>
       <div class="header-actions">
-        <button type="button" class="user-chip" id="user-chip" title="Профиль">
-          <span class="av" id="user-av">S</span>
-          <span id="user-name">Player</span>
+        <button class="btn btn-ghost" id="btn-login" type="button">Войти</button>
+        <button class="btn btn-primary" id="btn-register" type="button">Регистрация</button>
+        <a href="admin/index.html" class="btn btn-admin" id="btn-admin" style="display:none">Админ</a>
+        <button class="burger-btn" id="burger" type="button" aria-label="Меню">
+          <span></span><span></span><span></span>
         </button>
-        <button class="btn btn-ghost btn-sm" id="btn-login">Войти</button>
-        <button class="btn btn-primary btn-sm" id="btn-register">Регистрация</button>
-        <button class="btn btn-ghost btn-sm" id="btn-logout" style="display:none">Выйти</button>
-        <a href="admin/" class="btn btn-admin btn-sm" id="btn-admin">Админ</a>
       </div>
     </div>
   </header>
+  <div class="nav-backdrop" id="nav-backdrop"></div>
 
   <main>
     <section class="hero">
       <div class="hero-bg">
-        <img src="img/scene_epic.webp" alt="" loading="eager" />
+        <img src="img/scene_epic.webp" alt="" />
         <div class="hero-overlay"></div>
       </div>
       <div class="container hero-content">
@@ -48,6 +53,7 @@
         <div class="hero-actions">
           <a href="#" class="btn btn-primary btn-lg" id="btn-play">Играть сейчас</a>
           <a href="#servers" class="btn btn-ghost btn-lg">Выбрать сервер</a>
+          <a href="#" class="btn btn-ghost btn-lg" id="link-discord-hero" target="_blank" rel="noopener">Discord</a>
         </div>
         <div class="hero-stats">
           <div class="stat"><span class="stat-val" id="stat-online">—</span><span class="stat-label">онлайн</span></div>
@@ -57,105 +63,165 @@
       </div>
     </section>
 
-    <section class="section" id="servers">
+    <section class="section section-dark" id="servers">
       <div class="container">
         <h2 class="section-title">Серверы</h2>
         <div class="servers-grid" id="servers-list"></div>
       </div>
     </section>
 
-    <section class="section section-dark" id="gallery">
+    <section class="section" id="gallery">
       <div class="container">
         <h2 class="section-title">Галерея</h2>
         <div class="gallery-grid">
-          <img src="img/scene_epic.webp" alt="" data-full="img/scene_epic.webp" />
-          <img src="img/scene_chaos.webp" alt="" data-full="img/scene_chaos.webp" />
-          <img src="img/scene_physgun.webp" alt="" data-full="img/scene_physgun.webp" />
-          <img src="img/gmod_char.webp" alt="" data-full="img/gmod_char.webp" />
-          <img src="img/banner_gmod.webp" alt="" data-full="img/banner_gmod.webp" />
+          <div class="gallery-item large"><img src="img/scene_chaos.webp" alt="" /><div class="gallery-cap">Хаос и креатив</div></div>
+          <div class="gallery-item"><img src="img/scene_physgun.webp" alt="" /><div class="gallery-cap">Physgun</div></div>
+          <div class="gallery-item"><img src="img/gmod_char.webp" alt="" /><div class="gallery-cap">Персонажи</div></div>
+          <div class="gallery-item wide"><img src="img/scene_epic.webp" alt="" /><div class="gallery-cap">ShizaBox</div></div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="about">
+    <section class="section section-dark" id="about">
       <div class="container">
         <h2 class="section-title">О проекте</h2>
-        <div class="features-grid">
-          <div class="feature-card"><div class="feature-icon">⚔️</div><h3>PvP режим</h3><p>Классический бой без полёта. Честный PvP на карте.</p></div>
-          <div class="feature-card"><div class="feature-icon">🏗️</div><h3>Build режим</h3><p>Стройка, toolgun, physgun и полёт (noclip).</p></div>
-          <div class="feature-card"><div class="feature-icon">🛡️</div><h3>Admin режим</h3><p>Полный контроль для администрации сервера.</p></div>
-          <div class="feature-card"><div class="feature-icon">🔑</div><h3>Локальные привилегии</h3><p>Без внешних донат-систем — всё на сервере.</p></div>
+        <div class="features">
+          <div class="feature-card">
+            <div class="feature-icon"><img src="img/emotes/hyper.gif" alt="" /></div>
+            <h3>PvP режим</h3>
+            <p>Классический бой без полёта. Честный PvP на карте.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><img src="img/emotes/tumtum.gif" alt="" /></div>
+            <h3>Build режим</h3>
+            <p>Стройка, toolgun, physgun и полёт (noclip).</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><img src="img/emotes/pepe_knight.png" alt="" /></div>
+            <h3>Admin режим</h3>
+            <p>Полный контроль для администрации сервера.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><img src="img/emotes/hmm.png" alt="" /></div>
+            <h3>Локальные привилегии</h3>
+            <p>Без внешних донат-систем — всё на сервере.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section section-dark" id="rules">
+    <section class="section" id="rules">
       <div class="container">
         <h2 class="section-title">Правила</h2>
         <div class="rules-box" id="rules-content"></div>
       </div>
     </section>
 
-    <section class="cta">
-      <div class="container">
-        <h2>Готов зайти?</h2>
-        <p>Подключайся прямо сейчас и строй вместе с нами.</p>
-        <a href="#" class="btn btn-primary btn-lg" id="btn-play-2">Играть</a>
+    <section class="section cta section-dark">
+      <div class="container cta-inner">
+        <div class="cta-text">
+          <h2>Готов зайти?</h2>
+          <p>Подключайся прямо сейчас через Steam.</p>
+        </div>
+        <a href="#" class="btn btn-primary btn-lg" id="btn-play-bottom">Подключиться</a>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>© ShizaBox — Sandbox DarkRP</span>
-      <span>Не аффилирован с Valve / Facepunch</span>
+      <div class="footer-brand">
+        <img src="img/logo_sandbox.webp" alt="" />
+        <span>ShizaBox</span>
+      </div>
+      <div class="footer-links">
+        <a href="#" id="link-discord" target="_blank" rel="noopener">Discord</a>
+        <a href="#rules">Правила</a>
+        <a href="admin/index.html">Админ</a>
+      </div>
+      <div class="footer-copy">© 2026 ShizaBox</div>
     </div>
   </footer>
 
-  <div class="modal-overlay" id="modal-login">
+  <!-- AUTH MODAL -->
+  <div class="modal-overlay" id="modal-auth">
     <div class="modal">
-      <h2>Вход</h2>
-      <p class="sub">Войди в аккаунт ShizaBox</p>
-      <div class="field"><label>Ник</label><input id="login-user" autocomplete="username" /></div>
-      <div class="field"><label>Пароль</label><input id="login-pass" type="password" autocomplete="current-password" /></div>
-      <button class="btn btn-primary" style="width:100%" id="do-login">Войти</button>
-      <p class="form-msg" id="msg-login"></p>
-      <p class="modal-switch">Нет аккаунта? <a id="switch-reg">Регистрация</a></p>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="modal-register">
-    <div class="modal">
-      <h2>Регистрация</h2>
-      <p class="sub">Создай аккаунт на сайте</p>
-      <div class="field"><label>Ник</label><input id="reg-user" autocomplete="username" /></div>
-      <div class="field"><label>Пароль</label><input id="reg-pass" type="password" autocomplete="new-password" /></div>
-      <div class="field"><label>Повтор пароля</label><input id="reg-pass2" type="password" autocomplete="new-password" /></div>
-      <button class="btn btn-primary" style="width:100%" id="do-register">Создать</button>
-      <p class="form-msg" id="msg-reg"></p>
-      <p class="modal-switch">Уже есть аккаунт? <a id="switch-login">Войти</a></p>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="modal-profile">
-    <div class="modal">
-      <h2>Мой профиль</h2>
-      <p class="sub">Ник и аватар</p>
-      <div class="profile-preview">
-        <div class="profile-av-big" id="prof-av-preview">S</div>
-        <img id="prof-av-img" class="profile-av-img" alt="" style="display:none" />
+      <button class="modal-close" data-close type="button">&times;</button>
+      <div class="modal-tabs">
+        <button class="tab active" data-tab="login" type="button">Вход</button>
+        <button class="tab" data-tab="register" type="button">Регистрация</button>
       </div>
-      <div class="field"><label>Ник</label><input id="prof-name" maxlength="24" /></div>
-      <div class="field"><label>Аватар (URL картинки)</label><input id="prof-avatar" placeholder="https://... или оставь пустым" /></div>
-      <div class="field"><label>Или загрузи файл</label><input id="prof-file" type="file" accept="image/*" /></div>
-      <button class="btn btn-primary" style="width:100%" id="save-profile">Сохранить</button>
-      <p class="form-msg" id="msg-profile"></p>
+      <form id="form-login" class="auth-form">
+        <label>Ник</label>
+        <input type="text" name="username" required placeholder="Никнейм" />
+        <label>Пароль</label>
+        <input type="password" name="password" required placeholder="Пароль" />
+        <button type="submit" class="btn btn-primary btn-block">Войти</button>
+        <p class="form-msg" id="login-msg"></p>
+      </form>
+      <form id="form-register" class="auth-form" style="display:none">
+        <label>Ник</label>
+        <input type="text" name="username" required minlength="3" placeholder="Никнейм" />
+        <label>Пароль</label>
+        <input type="password" name="password" required minlength="4" placeholder="Пароль" />
+        <label>Повтори пароль</label>
+        <input type="password" name="password2" required placeholder="Ещё раз" />
+        <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+        <p class="form-msg" id="register-msg"></p>
+      </form>
     </div>
   </div>
 
-  <div class="lightbox" id="lightbox"><img id="lightbox-img" alt="" /></div>
+  <!-- FEED WINDOW -->
+  <div class="modal-overlay" id="modal-feed">
+    <div class="modal modal-wide">
+      <button class="modal-close" data-close type="button">&times;</button>
+      <div class="modal-head">
+        <img src="img/emotes/poggers.gif" class="emote-lg" alt="" />
+        <div>
+          <h2>Лента постов</h2>
+          <p class="modal-sub">Новости и сообщения сообщества</p>
+        </div>
+      </div>
+      <div class="feed-compose" id="feed-compose" style="display:none">
+        <textarea id="feed-text" rows="3" placeholder="Что нового на ShizaBox?"></textarea>
+        <button class="btn btn-primary" type="button" id="feed-submit">Опубликовать</button>
+      </div>
+      <div class="feed-list" id="feed-list"></div>
+    </div>
+  </div>
+
+  <!-- SUPPORT WINDOW -->
+  <div class="modal-overlay" id="modal-support">
+    <div class="modal modal-wide">
+      <button class="modal-close" data-close type="button">&times;</button>
+      <div class="modal-head">
+        <img src="img/emotes/pepe_think.gif" class="emote-lg" alt="" />
+        <div>
+          <h2>Техподдержка</h2>
+          <p class="modal-sub">Пишешь ты — отвечает только админ</p>
+        </div>
+      </div>
+      <div id="support-need-login" class="support-locked">
+        <p>Чтобы создать обращение, войди в аккаунт.</p>
+        <button class="btn btn-primary" type="button" id="support-login-btn">Войти</button>
+      </div>
+      <div id="support-app" style="display:none">
+        <form id="support-form" class="support-form">
+          <label>Тема</label>
+          <input type="text" name="subject" required maxlength="80" placeholder="Кратко о проблеме" />
+          <label>Сообщение</label>
+          <textarea name="body" required rows="4" maxlength="2000" placeholder="Опиши подробнее"></textarea>
+          <button class="btn btn-primary" type="submit">Отправить</button>
+          <p class="form-msg" id="support-msg"></p>
+        </form>
+        <h4 class="support-list-title">Мои обращения</h4>
+        <div id="support-tickets" class="ticket-list"></div>
+      </div>
+    </div>
+  </div>
 
   <script src="js/config.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
